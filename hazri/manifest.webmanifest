@@ -1,8 +1,8 @@
 {
-  "name": "हाजिरी रजिस्टर",
-  "short_name": "हाजिरी",
-  "description": "हाजिरी और OT का रजिस्टर",
-  "lang": "hi",
+  "name": "Attendance Register",
+  "short_name": "Attendance",
+  "description": "Attendance, OT and payment register",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
