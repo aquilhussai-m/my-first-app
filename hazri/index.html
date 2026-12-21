@@ -118,6 +118,12 @@
   tfoot td { background: var(--bg); font-weight: 800; }
   .tablewrap { overflow-x: auto; }
 
+  .backup { margin-top: 20px; background: var(--card); border-radius: 14px; padding: 12px; border: 2px solid var(--line); }
+  .backup h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  .backup p { margin: 0 0 8px; font-size: .85rem; color: var(--muted); }
+  .backup .row { margin: 0; }
+  .backup .msg { margin: 8px 0 0; font-size: .95rem; font-weight: 700; color: var(--green-dk); }
+
   /* नीचे का मेन्यू */
   nav {
     position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: #fff; z-index: 30;
@@ -168,6 +174,16 @@
 
   <section id="vSum" hidden>
     <div id="sumArea"></div>
+  </section>
+  <section class="backup">
+    <h2>💾 बैकअप</h2>
+    <p>पूरा डेटा एक फ़ाइल में सेव करें। फ़ोन बदलने या ब्राउज़र साफ़ करने से पहले बैकअप ज़रूर लें।</p>
+    <div class="row">
+      <button class="btn" id="bkSave">⬇️ बैकअप सेव करें</button>
+      <button class="btn alt" id="bkLoad">⬆️ बैकअप वापस लाएँ</button>
+    </div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    <div class="msg" id="bkMsg"></div>
   </section>
 </main>
 
@@ -443,6 +459,37 @@
     var td = e.target.closest('td.nm'); if (!td) return;
     S.sel = td.getAttribute('data-id'); S.view = 'card'; save(); render();
   });
+
+  /* ---------- बैकअप ---------- */
+  function bkMsg(t) { $('bkMsg').textContent = t; }
+  $('bkSave').onclick = function () {
+    var o = { app: 'hazri-register', version: 1, saved: new Date().toISOString(), people: S.people, data: S.data };
+    var blob = new Blob([JSON.stringify(o)], { type: 'application/json' });
+    var a = document.createElement('a'), t = new Date();
+    var nm = 'hazri-backup-' + t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2) + '.json';
+    a.href = URL.createObjectURL(blob); a.download = nm;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    bkMsg('✔ बैकअप फ़ाइल बन गई: ' + nm + ' (' + S.people.length + ' लोग)');
+  };
+  $('bkLoad').onclick = function () { $('bkFile').value = ''; $('bkFile').click(); };
+  $('bkFile').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var o;
+      try { o = JSON.parse(r.result); } catch (e) { o = null; }
+      if (!o || o.app !== 'hazri-register' || !Array.isArray(o.people) || typeof o.data !== 'object' || !o.data) {
+        bkMsg('✖ यह सही बैकअप फ़ाइल नहीं है।'); return;
+      }
+      askYesNo('बैकअप में <b>' + o.people.length + '</b> लोग हैं। इसे लाने पर अभी का सारा डेटा बदल जाएगा।', 'हाँ, वापस लाएँ', function () {
+        S.people = o.people; S.data = o.data;
+        S.sel = S.people.length ? S.people[0].id : null;
+        save(); render(); bkMsg('✔ बैकअप वापस आ गया।');
+      });
+    };
+    r.readAsText(f);
+  };
 
   /* ---------- पेज बदलना ---------- */
   $('tCard').onclick = function () { S.view = 'card'; render(); window.scrollTo(0, 0); };
