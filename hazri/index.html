@@ -255,6 +255,13 @@
     var pct = (P + A) ? (P / (P + A) * 100) : null;
     return { P: P, A: A, OT: OT, pct: pct, pend: pend };
   }
+  function money(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+  function payOf(p, c) {
+    var rate = +p.rate || 0;
+    var otr = +p.otRate > 0 ? +p.otRate : rate / 8;
+    var dayPay = c.P * rate, otPay = c.OT * otr;
+    return { rate: rate, otr: otr, dayPay: dayPay, otPay: otPay, total: dayPay + otPay };
+  }
   function pctText(p) { return p === null ? '—' : (Math.round(p * 10) / 10) + '%'; }
 
   /* ---------- डायलॉग ---------- */
@@ -275,6 +282,21 @@
   function askYesNo(msg, yesLabel, onYes) {
     openBox('<h3>पक्का?</h3><p>' + msg + '</p><div class="row"><button class="btn alt" id="bNo">नहीं</button><button class="btn danger" id="bYes">' + esc(yesLabel) + '</button></div>');
     $('bNo').onclick = closeBox; $('bYes').onclick = function () { closeBox(); onYes(); };
+  }
+  function askPay(p, onOk) {
+    openBox('<h3>💰 ' + esc(p.name) + ' का पेमेंट</h3>' +
+      '<p style="margin-bottom:4px"><b>एक दिन की दिहाड़ी (₹)</b></p>' +
+      '<input type="number" inputmode="decimal" min="0" id="pRate" placeholder="जैसे 600" value="' + (+p.rate || '') + '" style="width:100%;height:54px;font-size:1.2rem;border:2px solid #d1d5db;border-radius:12px;padding:0 12px;margin-bottom:12px">' +
+      '<p style="margin-bottom:4px"><b>OT का रेट, प्रति घंटा (₹)</b></p>' +
+      '<input type="number" inputmode="decimal" min="0" id="pOt" placeholder="खाली छोड़ें = दिहाड़ी ÷ 8" value="' + (+p.otRate || '') + '" style="width:100%;height:54px;font-size:1.2rem;border:2px solid #d1d5db;border-radius:12px;padding:0 12px;margin-bottom:6px">' +
+      '<p style="font-size:.85rem;color:#6b7280">OT रेट खाली छोड़ने पर दिहाड़ी को 8 घंटे से भाग देकर लगेगा (600 → ₹75 प्रति घंटा)।</p>' +
+      '<div class="row"><button class="btn alt" id="bNo">रद्द करें</button><button class="btn" id="bOk">सेव करें</button></div>');
+    $('pRate').focus();
+    $('bNo').onclick = closeBox;
+    $('bOk').onclick = function () {
+      var r = parseFloat($('pRate').value), o = parseFloat($('pOt').value);
+      closeBox(); onOk(r > 0 ? r : 0, o > 0 ? o : 0);
+    };
   }
   $('ov').addEventListener('click', function (e) { if (e.target === $('ov')) closeBox(); });
 
@@ -361,13 +383,16 @@
       return;
     }
     var md = monthData(p.id, false), n = daysIn(), h = '';
-    h += '<div class="row"><button class="btn alt" id="renP">✏️ नाम बदलें</button><button class="btn danger" id="delP">🗑 हटाएँ</button></div>';
-    h += '<div class="nameplate">' + esc(p.name) + '<small>' + MONTHS[S.m] + ' ' + S.y + ' • ' + n + ' दिन</small></div>';
+    h += '<div class="row"><button class="btn" id="payP">💰 पेमेंट सेट करें</button><button class="btn alt" id="renP">✏️ नाम बदलें</button><button class="btn danger" id="delP">🗑 हटाएँ</button></div>';
+    h += '<div class="nameplate">' + esc(p.name) + '<small>' + MONTHS[S.m] + ' ' + S.y + ' • ' + n + ' दिन • ' + (+p.rate ? 'दिहाड़ी ' + money(p.rate) : 'दिहाड़ी सेट नहीं') + '</small></div>';
     h += '<div class="grid" id="grid">';
     for (var d = 1; d <= n; d++) h += cellHTML(d, md[d]);
     h += '</div><div class="stats" id="stats"></div>';
     area.innerHTML = h;
     renderStats();
+    $('payP').onclick = function () {
+      askPay(p, function (rate, otRate) { p.rate = rate; if (otRate) p.otRate = otRate; else delete p.otRate; save(); render(); });
+    };
     $('renP').onclick = function () {
       askName('नाम बदलें', p.name, function (name) { p.name = name; save(); render(); });
     };
@@ -381,6 +406,15 @@
     };
   }
 
+  function payHTML(p, c) {
+    var y = payOf(p, c);
+    if (!y.rate) return '<div class="stat wide" style="margin-top:8px"><span>पेमेंट का हिसाब देखने के लिए ऊपर "💰 पेमेंट सेट करें" दबाकर दिहाड़ी डालें।</span></div>';
+    return '<h2 style="margin-top:14px">💰 ' + MONTHS[S.m] + ' का पेमेंट</h2><div class="stat-grid">' +
+      '<div class="stat"><b>' + money(y.dayPay) + '</b><span>' + c.P + ' दिन × ' + money(y.rate) + '</span></div>' +
+      '<div class="stat"><b>' + money(y.otPay) + '</b><span>' + fmt(c.OT) + ' घंटे × ' + money(y.otr) + '</span></div>' +
+      '<div class="stat g wide"><b>' + money(y.total) + '</b><span>कुल पेमेंट (दिहाड़ी + OT)</span></div></div>' +
+      '<p class="note">अपसेंट और खाली दिनों के पैसे नहीं जुड़ते। OT के पैसे में साइन बाकी वाले घंटे भी शामिल हैं।</p>';
+  }
   function renderStats() {
     var p = person(); if (!p || !$('stats')) return;
     var c = calc(p.id);
@@ -391,6 +425,7 @@
       '<div class="stat"><b>' + fmt(c.OT) + '</b><span>कुल OT घंटे</span></div>' +
       '<div class="stat"><b>' + pctText(c.pct) + '</b><span>हाजिरी परसेंट</span></div>' +
       '<div class="stat wide"><b>' + c.pend + '</b><span>OT के साइन बाकी (दिन)</span></div></div>' +
+      payHTML(p, c) +
       '<p class="note">परसेंट = प्रेज़ेंट ÷ (प्रेज़ेंट + अपसेंट) × 100। जिन दिनों में कुछ नहीं भरा, वे गिनती में नहीं हैं।</p>';
   }
 
@@ -450,15 +485,16 @@
     if (!S.people.length) {
       $('sumArea').innerHTML = h + '<div class="empty">अभी कोई आदमी नहीं है।</div>'; return;
     }
-    var tP = 0, tA = 0, tO = 0;
-    h += '<div class="tablewrap"><table><thead><tr><th>नाम</th><th>प्रेज़ेंट</th><th>अपसेंट</th><th>OT घंटे</th><th>%</th></tr></thead><tbody>';
+    var tP = 0, tA = 0, tO = 0, tM = 0;
+    h += '<div class="tablewrap"><table><thead><tr><th>नाम</th><th>प्रेज़ेंट</th><th>अपसेंट</th><th>OT घंटे</th><th>%</th><th>पेमेंट</th></tr></thead><tbody>';
     S.people.forEach(function (p) {
       var c = calc(p.id); tP += c.P; tA += c.A; tO += c.OT;
+      var py = payOf(p, c); tM += py.total;
       h += '<tr><td class="nm" data-id="' + p.id + '">' + esc(p.name) + '</td><td class="pr">' + c.P + '</td><td class="ab">' + c.A +
-        '</td><td>' + fmt(c.OT) + '</td><td><b>' + pctText(c.pct) + '</b></td></tr>';
+        '</td><td>' + fmt(c.OT) + '</td><td><b>' + pctText(c.pct) + '</b></td><td class="pr">' + (py.rate ? money(py.total) : '—') + '</td></tr>';
     });
     var tp = (tP + tA) ? tP / (tP + tA) * 100 : null;
-    h += '</tbody><tfoot><tr><td>कुल</td><td>' + tP + '</td><td>' + tA + '</td><td>' + fmt(tO) + '</td><td>' + pctText(tp) + '</td></tr></tfoot></table></div>' +
+    h += '</tbody><tfoot><tr><td>कुल</td><td>' + tP + '</td><td>' + tA + '</td><td>' + fmt(tO) + '</td><td>' + pctText(tp) + '</td><td>' + money(tM) + '</td></tr></tfoot></table></div>' +
       '<p class="note">नाम दबाने पर उसका कार्ड खुलेगा। जिन दिनों में कुछ नहीं भरा, वे परसेंट में नहीं गिने गए।</p>';
     $('sumArea').innerHTML = h;
   }
