@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<title>हाजिरी रजिस्टर</title>
+<style>
+  :root {
+    --green: #16a34a; --green-bg: #dcfce7; --green-dk: #14532d;
+    --red: #dc2626; --red-bg: #fecaca; --red-dk: #7f1d1d;
+    --ink: #111827; --muted: #6b7280; --line: #d1d5db; --bg: #f3f4f6; --card: #fff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 18px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Noto Sans Devanagari", "Mangal", "Nirmala UI", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: 90px; line-height: 1.35;
+  }
+  header {
+    background: var(--green-dk); color: #fff; padding: 12px 14px;
+    position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,.25);
+  }
+  header h1 { font-size: 1.25rem; margin: 0 0 8px; text-align: center; }
+  .monthbar { display: flex; gap: 6px; align-items: center; }
+  .monthbar button, .monthbar select {
+    height: 50px; font-size: 1rem; border-radius: 12px; border: 0; font-family: inherit;
+  }
+  .monthbar button { width: 54px; font-size: 1.6rem; font-weight: 700; background: #fff; color: var(--green-dk); }
+  .monthbar select { flex: 1; min-width: 0; padding: 0 8px; background: #fff; color: var(--ink); font-weight: 600; }
+  .monthbar select.yr { flex: .8; }
+
+  main { padding: 12px; max-width: 1100px; margin: 0 auto; }
+
+  /* लोग */
+  .people { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
+  .chip {
+    flex: 0 0 auto; min-height: 52px; padding: 0 20px; border-radius: 26px; font-size: 1.05rem; font-family: inherit;
+    border: 2px solid var(--green); background: #fff; color: var(--green-dk); font-weight: 700;
+  }
+  .chip.on { background: var(--green); color: #fff; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
+  .btn {
+    min-height: 52px; padding: 0 16px; font-size: 1rem; font-family: inherit; font-weight: 700;
+    border: 0; border-radius: 12px; background: var(--green-dk); color: #fff; flex: 1 1 auto;
+  }
+  .btn.alt { background: #fff; color: var(--ink); border: 2px solid var(--line); }
+  .btn.danger { background: #fff; color: var(--red); border: 2px solid var(--red); }
+  .btn:active { filter: brightness(.9); }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; font-size: 1.1rem; }
+
+  .nameplate {
+    background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+    font-size: 1.5rem; font-weight: 800; border-left: 8px solid var(--green);
+  }
+  .nameplate small { display: block; font-size: .85rem; font-weight: 500; color: var(--muted); }
+
+  /* तारीख के खाने */
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  @media (min-width: 560px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 800px) { .grid { grid-template-columns: repeat(5, 1fr); } }
+  .day {
+    background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 8px;
+    position: relative; min-width: 0;
+  }
+  .day.p { background: var(--green-bg); border-color: var(--green); }
+  .day.a { background: var(--red-bg); border-color: var(--red); }
+  .dh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .dh b { font-size: 1.5rem; }
+  .dh span { font-size: .8rem; color: var(--muted); }
+  .day.p .dh b::after { content: " ✔"; color: var(--green); font-size: 1.4rem; }
+  .day.a .dh b { color: var(--red-dk); }
+  .pa { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pa button {
+    min-height: 54px; font-size: 1.4rem; font-weight: 800; border-radius: 12px; font-family: inherit;
+    background: #fff; border: 2px solid var(--line); color: var(--ink);
+  }
+  .pa .bp.on { background: var(--green); border-color: var(--green); color: #fff; }
+  .pa .ba.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .ot { margin-top: 8px; font-size: .9rem; font-weight: 700; }
+  .ot label { display: block; margin-bottom: 2px; }
+  .ot select, .ot input[type=number] {
+    width: 100%; height: 46px; font-size: 1.05rem; border: 2px solid var(--line); border-radius: 10px;
+    padding: 0 8px; background: #fff; color: var(--ink); font-family: inherit;
+  }
+  .ot input[type=number] { margin-top: 4px; }
+  .ot select:disabled { background: rgba(255,255,255,.5); color: var(--red-dk); border-color: #f87171; opacity: 1; }
+  .sign {
+    display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 46px; padding: 0 8px;
+    border-radius: 10px; font-weight: 700; font-size: 1rem; background: #fff; border: 2px solid var(--line);
+  }
+  .sign input { width: 28px; height: 28px; accent-color: var(--green); flex: 0 0 auto; }
+  .sign.done { color: var(--green-dk); border-color: var(--green); }
+  .sign.pending { color: #b45309; border-color: #f59e0b; background: #fffbeb; }
+
+  /* हिसाब */
+  .stats { margin-top: 16px; background: var(--card); border-radius: 14px; padding: 12px; border: 2px solid var(--green-dk); }
+  .stats h2 { margin: 0 0 8px; font-size: 1.2rem; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { border-radius: 12px; padding: 10px; background: var(--bg); text-align: center; }
+  .stat b { display: block; font-size: 1.9rem; }
+  .stat span { font-size: .9rem; color: var(--muted); font-weight: 600; }
+  .stat.g { background: var(--green-bg); } .stat.g b { color: var(--green-dk); }
+  .stat.r { background: var(--red-bg); } .stat.r b { color: var(--red-dk); }
+  .stat.wide { grid-column: 1 / -1; }
+  .note { font-size: .85rem; color: var(--muted); margin: 8px 2px 0; }
+
+  /* सारांश */
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 14px; overflow: hidden; font-size: 1rem; }
+  th, td { padding: 12px 6px; text-align: center; border-bottom: 1px solid var(--line); }
+  th { background: var(--green-dk); color: #fff; font-size: .9rem; }
+  td:first-child, th:first-child { text-align: left; padding-left: 10px; }
+  td.nm { font-weight: 800; color: var(--green-dk); text-decoration: underline; cursor: pointer; }
+  td.pr { color: var(--green-dk); font-weight: 800; }
+  td.ab { color: var(--red); font-weight: 800; }
+  tfoot td { background: var(--bg); font-weight: 800; }
+  .tablewrap { overflow-x: auto; }
+
+  /* नीचे का मेन्यू */
+  nav {
+    position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: #fff; z-index: 30;
+    border-top: 2px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav button {
+    flex: 1; min-height: 64px; border: 0; background: #fff; font-size: 1.1rem; font-weight: 800;
+    font-family: inherit; color: var(--muted);
+  }
+  nav button.on { color: #fff; background: var(--green); }
+
+  /* डायलॉग */
+  .ov {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 50; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .ov.show { display: flex; }
+  .box { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 420px; }
+  .box h3 { margin: 0 0 12px; font-size: 1.25rem; }
+  .box p { margin: 0 0 12px; font-size: 1.05rem; }
+  .box input[type=text] {
+    width: 100%; height: 54px; font-size: 1.2rem; border: 2px solid var(--line); border-radius: 12px;
+    padding: 0 12px; margin-bottom: 14px; font-family: inherit;
+  }
+  .box .row { margin: 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📋 हाजिरी रजिस्टर</h1>
+  <div class="monthbar">
+    <button id="prev" aria-label="पिछला महीना">‹</button>
+    <select id="mSel" aria-label="महीना"></select>
+    <select id="ySel" class="yr" aria-label="साल"></select>
+    <button id="next" aria-label="अगला महीना">›</button>
+  </div>
+</header>
+
+<main>
+  <section id="vCard">
+    <div class="people" id="people"></div>
+    <div class="row">
+      <button class="btn" id="addP">➕ नया आदमी जोड़ें</button>
+    </div>
+    <div id="cardArea"></div>
+  </section>
+
+  <section id="vSum" hidden>
+    <div id="sumArea"></div>
+  </section>
+</main>
+
+<nav>
+  <button id="tCard" class="on">👤 हाजिरी</button>
+  <button id="tSum">📊 सबका सारांश</button>
+</nav>
+
+<div class="ov" id="ov"><div class="box" id="box"></div></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'hazri-register-v1';
+  var MONTHS = ['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+  var WEEK = ['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'];
+  var OT_LIST = [0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5];
+
+  var now = new Date();
+  var S = { people: [], data: {}, sel: null, y: now.getFullYear(), m: now.getMonth(), view: 'card' };
+
+  /* ---------- सेव / लोड ---------- */
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && Array.isArray(o.people)) {
+          S.people = o.people; S.data = o.data || {}; S.sel = o.sel || null;
+        }
+      }
+    } catch (e) {}
+    if (!S.people.some(function (p) { return p.id === S.sel; })) S.sel = S.people.length ? S.people[0].id : null;
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ people: S.people, data: S.data, sel: S.sel })); }
+    catch (e) { alert('डेटा सेव नहीं हो पाया। फ़ोन की स्टोरेज/ब्राउज़र सेटिंग जाँचें।'); }
+  }
+
+  /* ---------- छोटे सहायक ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function mkey() { return S.y + '-' + (S.m + 1); }
+  function daysIn() { return new Date(S.y, S.m + 1, 0).getDate(); }
+  function monthData(pid, create) {
+    var k = pid + '|' + mkey();
+    if (!S.data[k] && create) S.data[k] = {};
+    return S.data[k] || {};
+  }
+  function fmt(n) { return String(Math.round(n * 100) / 100); }
+  function uid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function calc(pid) {
+    var md = monthData(pid, false), P = 0, A = 0, OT = 0, pend = 0;
+    for (var d in md) {
+      if (+d > daysIn()) continue;
+      var e = md[d];
+      if (e.s === 'P') { P++; OT += e.ot || 0; if ((e.ot || 0) > 0 && !e.sg) pend++; }
+      else if (e.s === 'A') A++;
+    }
+    var pct = (P + A) ? (P / (P + A) * 100) : null;
+    return { P: P, A: A, OT: OT, pct: pct, pend: pend };
+  }
+  function pctText(p) { return p === null ? '—' : (Math.round(p * 10) / 10) + '%'; }
+
+  /* ---------- डायलॉग ---------- */
+  function openBox(html) { $('box').innerHTML = html; $('ov').classList.add('show'); }
+  function closeBox() { $('ov').classList.remove('show'); $('box').innerHTML = ''; }
+  function askName(title, value, onOk) {
+    openBox('<h3>' + esc(title) + '</h3><input type="text" id="nmIn" maxlength="40" placeholder="नाम लिखें" value="' + esc(value || '') + '">' +
+      '<div class="row"><button class="btn alt" id="bNo">रद्द करें</button><button class="btn" id="bOk">ठीक है</button></div>');
+    var inp = $('nmIn'); inp.focus(); inp.select();
+    function ok() {
+      var v = inp.value.trim();
+      if (!v) { inp.focus(); return; }
+      closeBox(); onOk(v);
+    }
+    $('bOk').onclick = ok; $('bNo').onclick = closeBox;
+    inp.onkeydown = function (e) { if (e.key === 'Enter') ok(); };
+  }
+  function askYesNo(msg, yesLabel, onYes) {
+    openBox('<h3>पक्का?</h3><p>' + msg + '</p><div class="row"><button class="btn alt" id="bNo">नहीं</button><button class="btn danger" id="bYes">' + esc(yesLabel) + '</button></div>');
+    $('bNo').onclick = closeBox; $('bYes').onclick = function () { closeBox(); onYes(); };
+  }
+  $('ov').addEventListener('click', function (e) { if (e.target === $('ov')) closeBox(); });
+
+  /* ---------- महीना ---------- */
+  function buildMonthBar() {
+    var ms = '', ys = '', i;
+    for (i = 0; i < 12; i++) ms += '<option value="' + i + '">' + MONTHS[i] + '</option>';
+    for (i = 2020; i <= 2050; i++) ys += '<option value="' + i + '">' + i + '</option>';
+    $('mSel').innerHTML = ms; $('ySel').innerHTML = ys;
+    $('mSel').onchange = function () { S.m = +this.value; render(); };
+    $('ySel').onchange = function () { S.y = +this.value; render(); };
+    $('prev').onclick = function () { shift(-1); };
+    $('next').onclick = function () { shift(1); };
+  }
+  function shift(n) {
+    S.m += n;
+    if (S.m < 0) { S.m = 11; S.y--; }
+    if (S.m > 11) { S.m = 0; S.y++; }
+    if (S.y < 2020) { S.y = 2020; S.m = 0; }
+    if (S.y > 2050) { S.y = 2050; S.m = 11; }
+    render();
+  }
+  function syncMonthBar() { $('mSel').value = S.m; $('ySel').value = S.y; }
+
+  /* ---------- लोग ---------- */
+  function renderPeople() {
+    var h = '';
+    S.people.forEach(function (p) {
+      h += '<button class="chip' + (p.id === S.sel ? ' on' : '') + '" data-id="' + p.id + '">' + esc(p.name) + '</button>';
+    });
+    $('people').innerHTML = h;
+    $('people').style.display = S.people.length ? 'flex' : 'none';
+  }
+  $('people').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    S.sel = b.getAttribute('data-id'); save(); render();
+  });
+  $('addP').onclick = function () {
+    askName('नया आदमी जोड़ें', '', function (name) {
+      var p = { id: uid(), name: name };
+      S.people.push(p); S.sel = p.id; save(); render();
+    });
+  };
+  function person() { return S.people.filter(function (p) { return p.id === S.sel; })[0]; }
+
+  /* ---------- तारीख का खाना ---------- */
+  function otOptions(ot, cu) {
+    var inList = OT_LIST.indexOf(ot) >= 0;
+    var custom = cu || !inList;
+    var h = '';
+    OT_LIST.forEach(function (v) {
+      h += '<option value="' + v + '"' + (!custom && v === ot ? ' selected' : '') + '>' + v + ' घंटे</option>';
+    });
+    h += '<option value="custom"' + (custom ? ' selected' : '') + '>अपनी संख्या…</option>';
+    return h;
+  }
+  function cellHTML(d, e) {
+    e = e || {};
+    var dt = new Date(S.y, S.m, d), wd = WEEK[dt.getDay()];
+    var cls = e.s === 'P' ? ' p' : e.s === 'A' ? ' a' : '';
+    var ot = e.ot || 0;
+    var h = '<div class="day' + cls + '" data-d="' + d + '">' +
+      '<div class="dh"><b>' + d + '</b><span>' + wd + '</span></div>' +
+      '<div class="pa"><button class="bp' + (e.s === 'P' ? ' on' : '') + '" data-act="P" aria-label="' + d + ' तारीख प्रेज़ेंट">P</button>' +
+      '<button class="ba' + (e.s === 'A' ? ' on' : '') + '" data-act="A" aria-label="' + d + ' तारीख अपसेंट">A</button></div>';
+    var disabled = e.s !== 'P';
+    h += '<div class="ot"><label>OT (घंटे)</label><select data-act="ot"' + (disabled ? ' disabled' : '') + '>' + otOptions(ot, e.cu) + '</select>';
+    if (!disabled && (e.cu || OT_LIST.indexOf(ot) < 0)) {
+      h += '<input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-act="otn" placeholder="घंटे लिखें" value="' + (ot || '') + '">';
+    }
+    h += '</div>';
+    if (e.s === 'P' && ot > 0) {
+      h += '<label class="sign ' + (e.sg ? 'done' : 'pending') + '"><input type="checkbox" data-act="sg"' + (e.sg ? ' checked' : '') + '>' +
+        '<span>' + (e.sg ? 'साइन हुआ ✓' : 'साइन बाकी') + '</span></label>';
+    }
+    return h + '</div>';
+  }
+
+  function renderCard() {
+    var p = person();
+    var area = $('cardArea');
+    if (!p) {
+      area.innerHTML = '<div class="empty">अभी कोई आदमी नहीं है।<br>ऊपर "नया आदमी जोड़ें" दबाएँ।</div>';
+      return;
+    }
+    var md = monthData(p.id, false), n = daysIn(), h = '';
+    h += '<div class="row"><button class="btn alt" id="renP">✏️ नाम बदलें</button><button class="btn danger" id="delP">🗑 हटाएँ</button></div>';
+    h += '<div class="nameplate">' + esc(p.name) + '<small>' + MONTHS[S.m] + ' ' + S.y + ' • ' + n + ' दिन</small></div>';
+    h += '<div class="grid" id="grid">';
+    for (var d = 1; d <= n; d++) h += cellHTML(d, md[d]);
+    h += '</div><div class="stats" id="stats"></div>';
+    area.innerHTML = h;
+    renderStats();
+    $('renP').onclick = function () {
+      askName('नाम बदलें', p.name, function (name) { p.name = name; save(); render(); });
+    };
+    $('delP').onclick = function () {
+      askYesNo('<b>' + esc(p.name) + '</b> को हटाना है? इसकी सारी हाजिरी भी मिट जाएगी।', 'हाँ, हटाएँ', function () {
+        S.people = S.people.filter(function (x) { return x.id !== p.id; });
+        Object.keys(S.data).forEach(function (k) { if (k.indexOf(p.id + '|') === 0) delete S.data[k]; });
+        S.sel = S.people.length ? S.people[0].id : null;
+        save(); render();
+      });
+    };
+  }
+
+  function renderStats() {
+    var p = person(); if (!p || !$('stats')) return;
+    var c = calc(p.id);
+    $('stats').innerHTML =
+      '<h2>📊 ' + MONTHS[S.m] + ' का हिसाब</h2><div class="stat-grid">' +
+      '<div class="stat g"><b>' + c.P + '</b><span>कुल प्रेज़ेंट दिन</span></div>' +
+      '<div class="stat r"><b>' + c.A + '</b><span>कुल अपसेंट दिन</span></div>' +
+      '<div class="stat"><b>' + fmt(c.OT) + '</b><span>कुल OT घंटे</span></div>' +
+      '<div class="stat"><b>' + pctText(c.pct) + '</b><span>हाजिरी परसेंट</span></div>' +
+      '<div class="stat wide"><b>' + c.pend + '</b><span>OT के साइन बाकी (दिन)</span></div></div>' +
+      '<p class="note">परसेंट = प्रेज़ेंट ÷ (प्रेज़ेंट + अपसेंट) × 100। जिन दिनों में कुछ नहीं भरा, वे गिनती में नहीं हैं।</p>';
+  }
+
+  /* ---------- हाजिरी भरना ---------- */
+  function entry(d) { return monthData(S.sel, true)[d] || (monthData(S.sel, true)[d] = {}); }
+  function cleanup(d) {
+    var md = monthData(S.sel, true), e = md[d];
+    if (e && !e.s) delete md[d];
+  }
+  function refreshCell(cell, d) {
+    var e = monthData(S.sel, false)[d];
+    var tmp = document.createElement('div');
+    tmp.innerHTML = cellHTML(d, e);
+    cell.parentNode.replaceChild(tmp.firstChild, cell);
+    renderStats();
+  }
+
+  $('cardArea').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-act]'); if (!b) return;
+    var cell = b.closest('.day'); if (!cell) return;
+    var d = +cell.getAttribute('data-d'), act = b.getAttribute('data-act');
+    var e = entry(d);
+    if (e.s === act) {                     // वही बटन दोबारा: दिन खाली
+      delete monthData(S.sel, true)[d];
+    } else if (act === 'P') {
+      e.s = 'P'; e.ot = e.ot || 0;
+    } else {                               // A: OT अपने आप 0
+      e.s = 'A'; e.ot = 0; delete e.sg; delete e.cu;
+    }
+    save(); refreshCell(cell, d);
+  });
+
+  $('cardArea').addEventListener('change', function (ev) {
+    var t = ev.target, act = t.getAttribute('data-act'); if (!act) return;
+    var cell = t.closest('.day'); if (!cell) return;
+    var d = +cell.getAttribute('data-d'), e = entry(d);
+    if (e.s !== 'P') { cleanup(d); return; }
+    if (act === 'ot') {
+      if (t.value === 'custom') { e.cu = true; e.ot = 0; delete e.sg; }
+      else { delete e.cu; e.ot = parseFloat(t.value) || 0; if (!e.ot) delete e.sg; }
+    } else if (act === 'otn') {
+      var v = parseFloat(String(t.value).replace(',', '.'));
+      if (!(v > 0)) v = 0;
+      if (v > 24) v = 24;
+      e.ot = v; e.cu = true;
+      if (!v) delete e.sg;
+    } else if (act === 'sg') {
+      e.sg = t.checked ? 1 : 0;
+      if (!e.sg) delete e.sg;
+    }
+    save(); refreshCell(cell, d);
+  });
+
+  /* ---------- सबका सारांश ---------- */
+  function renderSummary() {
+    var h = '<div class="nameplate">सबका सारांश<small>' + MONTHS[S.m] + ' ' + S.y + '</small></div>';
+    if (!S.people.length) {
+      $('sumArea').innerHTML = h + '<div class="empty">अभी कोई आदमी नहीं है।</div>'; return;
+    }
+    var tP = 0, tA = 0, tO = 0;
+    h += '<div class="tablewrap"><table><thead><tr><th>नाम</th><th>प्रेज़ेंट</th><th>अपसेंट</th><th>OT घंटे</th><th>%</th></tr></thead><tbody>';
+    S.people.forEach(function (p) {
+      var c = calc(p.id); tP += c.P; tA += c.A; tO += c.OT;
+      h += '<tr><td class="nm" data-id="' + p.id + '">' + esc(p.name) + '</td><td class="pr">' + c.P + '</td><td class="ab">' + c.A +
+        '</td><td>' + fmt(c.OT) + '</td><td><b>' + pctText(c.pct) + '</b></td></tr>';
+    });
+    var tp = (tP + tA) ? tP / (tP + tA) * 100 : null;
+    h += '</tbody><tfoot><tr><td>कुल</td><td>' + tP + '</td><td>' + tA + '</td><td>' + fmt(tO) + '</td><td>' + pctText(tp) + '</td></tr></tfoot></table></div>' +
+      '<p class="note">नाम दबाने पर उसका कार्ड खुलेगा। जिन दिनों में कुछ नहीं भरा, वे परसेंट में नहीं गिने गए।</p>';
+    $('sumArea').innerHTML = h;
+  }
+  $('sumArea').addEventListener('click', function (e) {
+    var td = e.target.closest('td.nm'); if (!td) return;
+    S.sel = td.getAttribute('data-id'); S.view = 'card'; save(); render();
+  });
+
+  /* ---------- पेज बदलना ---------- */
+  $('tCard').onclick = function () { S.view = 'card'; render(); window.scrollTo(0, 0); };
+  $('tSum').onclick = function () { S.view = 'sum'; render(); window.scrollTo(0, 0); };
+
+  function render() {
+    syncMonthBar();
+    $('vCard').hidden = S.view !== 'card';
+    $('vSum').hidden = S.view !== 'sum';
+    $('tCard').classList.toggle('on', S.view === 'card');
+    $('tSum').classList.toggle('on', S.view === 'sum');
+    if (S.view === 'card') { renderPeople(); renderCard(); } else { renderSummary(); }
+  }
+
+  buildMonthBar();
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
