@@ -119,6 +119,11 @@
   .big3 { display: grid; gap: 8px; margin-top: 8px; }
   .big3 .stat b { font-size: 1.5rem; }
 
+  .box2 textarea { width: 100%; font-size: .95rem; border: 2px solid var(--line); border-radius: 12px; padding: 10px; font-family: ui-monospace, Menlo, Consolas, "Noto Sans Devanagari", monospace; line-height: 1.4; margin-bottom: 10px; resize: vertical; }
+  .box2 .opt { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-weight: 700; font-size: .95rem; }
+  .box2 .opt input { width: 24px; height: 24px; margin: 0; accent-color: var(--green); }
+  .box2 .opt select { flex: 1; height: 42px; border: 2px solid var(--line); border-radius: 10px; font-size: 1rem; font-family: inherit; background: #fff; padding: 0 8px; }
+  .slipbtn { width: 38px; height: 34px; border-radius: 8px; border: 2px solid var(--green); background: #fff; font-size: 1rem; padding: 0; }
   .backup { margin-top: 18px; background: var(--card); border-radius: 14px; padding: 12px; border: 2px solid var(--line); }
   .backup h2 { margin: 0 0 4px; font-size: 1.05rem; }
   .backup p { margin: 0 0 8px; font-size: .82rem; color: var(--muted); }
@@ -202,6 +207,7 @@
       noPeople: 'No people yet.<br>Tap “Add person” above.',
       daysWord: 'days', wageSet: 'Wage {r}/day • OT {o}/hr', wageNone: 'Wage not set',
       hBtn: 'H · hours', aH: 'Part-day hours on day {d}', hPh: 'hours', stH: 'Part-day hours', payH: '{h} part-day hrs × {r}',
+      slip: '📤 Send slip to worker', slipTitle: 'Slip — {name}', slipDays: 'Include date list', slipLang: 'Slip language', slipWa: 'WhatsApp', slipShare: 'Share', slipCopy: 'Copy', slipCopied: 'Copied ✓', close: 'Close',
       otLabel: 'OT (hrs)', otOther: 'Other…', otPh: 'hours',
       signed: 'Signed ✓', pending: 'Pending',
       aP: 'Present on day {d}', aA: 'Absent on day {d}',
@@ -216,7 +222,7 @@
       cancel: 'Cancel', ok: 'OK', saveBtn: 'Save', addTitle: 'Add person', renTitle: 'Rename', namePh: 'Enter name',
       sure: 'Sure?', delMsg: 'Delete <b>{name}</b>? All their attendance and advances will be erased too.', delYes: 'Yes, delete', no: 'No',
       sumTitle: 'Summary', noPeople2: 'No people yet.',
-      cols: ['#','Name','Present','Absent','%','OT hrs','Day pay','OT pay','Total','Advance','To pay'],
+      cols: ['#','Name','Present','Absent','%','OT hrs','Day pay','OT pay','Total','Advance','To pay',''],
       grand: 'Grand total', sumNote: 'Tap a name to open that person’s card. Blank days are not counted in %.',
       wTitle: 'Work & Profit', wAddH: '➕ Add work done this month', wName: 'Work (e.g. Wall)', wAmt: 'Amount ₹', wAdd: 'Add work',
       wList: 'Work done — {m}', wNone: 'No work added for this month.', wDelAsk: 'Remove <b>{name}</b> ({amt}) from the list?', wDelYes: 'Yes, remove',
@@ -237,6 +243,7 @@
       noPeople: 'अभी कोई आदमी नहीं है।<br>ऊपर "नया आदमी जोड़ें" दबाएँ।',
       daysWord: 'दिन', wageSet: 'दिहाड़ी {r} • OT {o}/घंटा', wageNone: 'दिहाड़ी सेट नहीं',
       hBtn: 'H · घंटे', aH: '{d} तारीख आंशिक घंटे', hPh: 'घंटे', stH: 'आंशिक दिन के घंटे', payH: '{h} आंशिक घंटे × {r}',
+      slip: '📤 मज़दूर को पर्ची भेजें', slipTitle: 'पर्ची — {name}', slipDays: 'तारीख की सूची जोड़ें', slipLang: 'पर्ची की भाषा', slipWa: 'WhatsApp', slipShare: 'शेयर', slipCopy: 'कॉपी', slipCopied: 'कॉपी हो गया ✓', close: 'बंद करें',
       otLabel: 'OT (घंटे)', otOther: 'अन्य…', otPh: 'घंटे',
       signed: 'साइन हुआ ✓', pending: 'साइन बाकी',
       aP: '{d} तारीख प्रेज़ेंट', aA: '{d} तारीख अपसेंट',
@@ -251,7 +258,7 @@
       cancel: 'रद्द करें', ok: 'ठीक है', saveBtn: 'सेव करें', addTitle: 'नया आदमी जोड़ें', renTitle: 'नाम बदलें', namePh: 'नाम लिखें',
       sure: 'पक्का?', delMsg: '<b>{name}</b> को हटाना है? इसकी सारी हाजिरी और एडवांस भी मिट जाएगा।', delYes: 'हाँ, हटाएँ', no: 'नहीं',
       sumTitle: 'सबका सारांश', noPeople2: 'अभी कोई आदमी नहीं है।',
-      cols: ['क्र.','नाम','प्रेज़ेंट','अपसेंट','%','OT घंटे','दिन का पैसा','OT का पैसा','कुल','एडवांस','देना है'],
+      cols: ['क्र.','नाम','प्रेज़ेंट','अपसेंट','%','OT घंटे','दिन का पैसा','OT का पैसा','कुल','एडवांस','देना है',''],
       grand: 'सबका कुल', sumNote: 'नाम दबाने पर उसका कार्ड खुलेगा। खाली दिन % में नहीं गिने जाते।',
       wTitle: 'काम और कमाई', wAddH: '➕ इस महीने का काम जोड़ें', wName: 'काम (जैसे दीवार)', wAmt: 'पैसा ₹', wAdd: 'काम जोड़ें',
       wList: '{m} के काम', wNone: 'इस महीने कोई काम नहीं जोड़ा।', wDelAsk: '<b>{name}</b> ({amt}) को लिस्ट से हटाना है?', wDelYes: 'हाँ, हटाएँ',
@@ -428,12 +435,13 @@
     if (!p) { area.innerHTML = '<div class="empty">' + t('noPeople') + '</div>'; return; }
     var md = monthData(p.id, false), n = daysIn(), h = '', d;
     var sub = mName() + ' ' + S.y + ' • ' + n + ' ' + t('daysWord') + ' • ' + (+p.rate ? t('wageSet', { r: money(p.rate), o: money(payOf(p).otr) }) : t('wageNone'));
-    h += '<div class="row"><button class="btn" id="payP">' + t('pay') + '</button><button class="btn alt" id="renP">' + t('rename') + '</button><button class="btn danger" id="delP">' + t('del') + '</button></div>';
+    h += '<div class="row"><button class="btn" id="slipP" style="flex:1 1 100%">' + t('slip') + '</button></div><div class="row"><button class="btn" id="payP">' + t('pay') + '</button><button class="btn alt" id="renP">' + t('rename') + '</button><button class="btn danger" id="delP">' + t('del') + '</button></div>';
     h += '<div class="nameplate">' + esc(p.name) + '<small>' + esc(sub) + '</small></div><div class="grid" id="grid">';
     for (d = 1; d <= n; d++) h += cellHTML(d, md[d]);
     h += '</div><div class="box" id="stats"></div><div class="box" id="paybox"></div>';
     area.innerHTML = h;
     renderStats(); renderPayBox();
+    $('slipP').onclick = function () { openSlip(p); };
     $('payP').onclick = function () {
       askPay(p, function (rate, otRate) { p.rate = rate; if (otRate) p.otRate = otRate; else delete p.otRate; save(); render(); });
     };
@@ -535,15 +543,17 @@
       T.P += c.P; T.A += c.A; T.H += c.H; T.ph += c.ph; T.OT += c.OT; T.day += y.dayPay; T.ot += y.otPay; T.tot += y.total; T.adv += y.adv; T.due += y.due;
       h += '<tr><td>' + (i + 1) + '</td><td class="nm l" data-id="' + p.id + '">' + esc(p.name) + '</td><td class="pr">' + presTxt(c) + '</td><td class="ab">' + c.A +
         '</td><td>' + pctText(c.pct) + '</td><td>' + fmt(c.OT) + '</td><td>' + (has ? money(y.dayPay) : '—') + '</td><td>' + (has ? money(y.otPay) : '—') +
-        '</td><td><b>' + (has ? money(y.total) : '—') + '</b></td><td>' + (y.adv ? money(y.adv) : '—') + '</td><td class="due">' + (has ? money(y.due) : '—') + '</td></tr>';
+        '</td><td><b>' + (has ? money(y.total) : '—') + '</b></td><td>' + (y.adv ? money(y.adv) : '—') + '</td><td class="due">' + (has ? money(y.due) : '—') + '</td><td><button class="slipbtn" data-slip="' + p.id + '" aria-label="slip">📤</button></td></tr>';
     });
     var tden = T.P + T.A + T.H, tp = tden ? (T.P + T.ph / 8) / tden * 100 : null;
     h += '</tbody><tfoot><tr><td></td><td class="l">' + t('grand') + '</td><td>' + presTxt(T) + '</td><td>' + T.A + '</td><td>' + pctText(tp) + '</td><td>' + fmt(T.OT) +
-      '</td><td>' + money(T.day) + '</td><td>' + money(T.ot) + '</td><td>' + money(T.tot) + '</td><td>' + money(T.adv) + '</td><td class="due">' + money(T.due) + '</td></tr></tfoot></table></div>' +
+      '</td><td>' + money(T.day) + '</td><td>' + money(T.ot) + '</td><td>' + money(T.tot) + '</td><td>' + money(T.adv) + '</td><td class="due">' + money(T.due) + '</td><td></td></tr></tfoot></table></div>' +
       '<p class="note">' + t('sumNote') + '</p>';
     $('sumArea').innerHTML = h;
   }
   $('sumArea').addEventListener('click', function (e) {
+    var sb = e.target.closest('button[data-slip]');
+    if (sb) { var sp = S.people.filter(function (x) { return x.id === sb.getAttribute('data-slip'); })[0]; if (sp) openSlip(sp); return; }
     var td = e.target.closest('td.nm'); if (!td) return;
     S.sel = td.getAttribute('data-id'); S.view = 'card'; save(); render();
   });
@@ -594,6 +604,63 @@
       save(); renderWork();
     });
   });
+
+  /* ---------- worker slip ---------- */
+  var SLIP = {
+    hi: { head: '📋 हाजिरी पर्ची', month: 'महीना', pre: '✅ प्रेज़ेंट', abs: '❌ अपसेंट', ot: '🕒 OT', days: 'दिन', hrs: 'घंटे',
+          earn: 'कुल कमाई', adv: 'एडवांस', recv: '💰 आपको मिलना है', over: '💰 आपका एडवांस ज़्यादा है, वापस देना है', noRate: '(दिहाड़ी अभी सेट नहीं है)', dates: 'तारीख' },
+    en: { head: '📋 Attendance slip', month: 'Month', pre: '✅ Present', abs: '❌ Absent', ot: '🕒 OT', days: 'days', hrs: 'hrs',
+          earn: 'Total earnings', adv: 'Advance', recv: '💰 You will receive', over: '💰 Advance is more than earnings, to return', noRate: '(daily wage not set yet)', dates: 'Dates' }
+  };
+  function buildSlip(p, lang, withDays) {
+    var L = SLIP[lang], M = TX[lang].months, c = calc(p.id), y = payOf(p), L2 = [], bar = '━━━━━━━━━━━━';
+    L2.push(L.head + ' — ' + p.name);
+    L2.push(L.month + ': ' + M[S.m] + ' ' + S.y);
+    L2.push('');
+    L2.push(L.pre + ': ' + c.P + ' ' + L.days + (c.H ? ' + ' + fmt(c.ph) + ' ' + L.hrs : ''));
+    L2.push(L.abs + ': ' + c.A + ' ' + L.days);
+    L2.push(L.ot + ': ' + fmt(c.OT) + ' ' + L.hrs);
+    if (withDays) {
+      var md = monthData(p.id, false), parts = [], n = daysIn(), d, e;
+      for (d = 1; d <= n; d++) {
+        e = md[d]; if (!e || !e.s) continue;
+        parts.push(d + ':' + (e.s === 'H' ? 'H' + fmt(e.h || 0) : e.s === 'P' && e.ot > 0 ? 'P+' + fmt(e.ot) : e.s));
+      }
+      if (parts.length) { L2.push(''); L2.push(L.dates + ': ' + parts.join('  ')); }
+    }
+    L2.push('');
+    if (!y.rate) { L2.push(L.noRate); return L2.join('\n'); }
+    L2.push(c.P + ' ' + L.days + ' × ' + money(y.rate) + ' = ' + money(y.fullPay));
+    if (c.ph) L2.push(fmt(c.ph) + ' ' + L.hrs + ' × ' + money(y.rate / 8) + ' = ' + money(y.partPay));
+    if (c.OT) L2.push('OT ' + fmt(c.OT) + ' ' + L.hrs + ' × ' + money(y.otr) + ' = ' + money(y.otPay));
+    L2.push(bar);
+    L2.push(L.earn + ': ' + money(y.total));
+    if (y.adv) L2.push(L.adv + ': − ' + money(y.adv));
+    L2.push(bar);
+    L2.push((y.due < 0 ? L.over : L.recv) + ': ' + money(Math.abs(y.due)));
+    return L2.join('\n');
+  }
+  function openSlip(p) {
+    var lang = 'hi', withDays = false;
+    var canShare = typeof navigator.share === 'function';
+    openBox('<h3>' + esc(t('slipTitle', { name: p.name })) + '</h3>' +
+      '<div class="opt"><span>' + t('slipLang') + '</span><select id="slLang"><option value="hi">हिंदी</option><option value="en">English</option></select></div>' +
+      '<label class="opt"><input type="checkbox" id="slDays"><span>' + t('slipDays') + '</span></label>' +
+      '<textarea id="slTx" rows="13"></textarea>' +
+      '<div class="row"><button class="btn" id="slWa">' + t('slipWa') + '</button>' + (canShare ? '<button class="btn" id="slSh">' + t('slipShare') + '</button>' : '') +
+      '<button class="btn alt" id="slCp">' + t('slipCopy') + '</button></div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn alt" id="slX">' + t('close') + '</button></div>');
+    function fill() { $('slTx').value = buildSlip(p, $('slLang').value, $('slDays').checked); }
+    $('slLang').onchange = fill; $('slDays').onchange = fill; fill();
+    $('slX').onclick = closeBox;
+    $('slWa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent($('slTx').value), '_blank'); };
+    if (canShare) $('slSh').onclick = function () { navigator.share({ text: $('slTx').value }).catch(function () {}); };
+    $('slCp').onclick = function () {
+      var ta = $('slTx'), btn = this, done = function () { btn.textContent = t('slipCopied'); setTimeout(function () { btn.textContent = t('slipCopy'); }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} });
+      else { ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
+    };
+  }
 
   /* ---------- backup ---------- */
   function bkMsg(s) { $('bkMsg').textContent = s; }
