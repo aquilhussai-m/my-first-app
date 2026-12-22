@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>हमारी चैट</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <span>💬 हमारी चैट</span>
+    <button id="logout" hidden>बाहर निकलें</button>
+  </header>
+  <p id="status">लोड हो रहा है…</p>
+  <button id="login" hidden>Google से लॉगिन करें</button>
+  <div id="box"></div>
+  <form id="form" hidden>
+    <input id="text" placeholder="मैसेज लिखें…" autocomplete="off" maxlength="500" required>
+    <button>भेजें</button>
+  </form>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
