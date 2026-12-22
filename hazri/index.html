@@ -299,7 +299,11 @@
     return S.data[k] || {};
   }
   function fmt(n) { return String(Math.round(n * 100) / 100); }
-  function money(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+  function money(n) {
+    var neg = n < -0.004, v = Math.abs(n), whole = Math.abs(v - Math.round(v)) < 0.005;
+    var txt = whole ? Math.round(v).toLocaleString('en-IN') : v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (neg ? '−' : '') + '₹' + txt;
+  }
   function uid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function mName() { return t('months')[S.m]; }
 
@@ -461,7 +465,7 @@
     var y = payOf(p), box = $('paybox');
     if (!y.rate) { box.innerHTML = '<h2>' + esc(t('payTitle', { m: mName() })) + '</h2><p class="note" style="margin:0">' + t('payHint') + '</p>'; return; }
     box.innerHTML = '<h2>' + esc(t('payTitle', { m: mName() })) + '</h2>' +
-      '<div class="line"><span>' + esc(t('payDays', { n: y.c.P, r: money(y.rate) })) + '</span><b>' + money(y.fullPay) + '</b></div>' +
+      '<div class="line"><span>' + esc(t('payDays', { n: y.c.P, r: money(y.rate) }).replace(/^1 days /, '1 day ')) + '</span><b>' + money(y.fullPay) + '</b></div>' +
       (y.c.ph ? '<div class="line"><span>' + esc(t('payH', { h: fmt(y.c.ph), r: money(y.rate / 8) })) + '</span><b>' + money(y.partPay) + '</b></div>' : '') +
       '<div class="line"><span>' + esc(t('payOT', { h: fmt(y.c.OT), r: money(y.otr) })) + '</span><b>' + money(y.otPay) + '</b></div>' +
       '<div class="line"><span>' + t('payTotal') + '</span><b>' + money(y.total) + '</b></div>' +
