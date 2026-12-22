@@ -56,6 +56,10 @@
   .day { background: var(--card); border: 2px solid var(--line); border-radius: 11px; padding: 4px; min-width: 0; }
   .day.p { background: var(--green-bg); border-color: var(--green); }
   .day.a { background: var(--red-bg); border-color: var(--red); }
+  .day.h { background: #fef9c3; border-color: #eab308; }
+  .hbtn { width: 100%; min-height: 30px; margin-top: 3px; font-size: .78rem; font-weight: 800; border-radius: 8px; font-family: inherit; background: #fff; border: 2px solid var(--line); color: var(--ink); padding: 0; }
+  .hbtn.on { background: #eab308; border-color: #eab308; color: #422006; }
+  .day.h .dh b::after { content: " ⏱"; font-size: .85rem; }
   .dh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; }
   .dh b { font-size: 1.05rem; }
   .dh span { font-size: .62rem; color: var(--muted); }
@@ -68,7 +72,8 @@
   .ot { margin-top: 4px; }
   .ot select, .ot input[type=number] { width: 100%; height: 34px; font-size: .85rem; border: 2px solid var(--line); border-radius: 8px; padding: 0 3px; background: #fff; color: var(--ink); font-family: inherit; }
   .ot input[type=number] { margin-top: 3px; }
-  .ot select:disabled { background: rgba(255,255,255,.5); color: var(--red-dk); border-color: #f87171; opacity: 1; }
+  .ot select:disabled { background: #f3f4f6; color: var(--muted); border-color: var(--line); opacity: 1; }
+  .day.a .ot select:disabled { background: rgba(255,255,255,.5); color: var(--red-dk); border-color: #f87171; }
   .sign { display: flex; align-items: center; gap: 3px; margin-top: 4px; min-height: 30px; padding: 0 3px; border-radius: 8px; font-weight: 700; font-size: .66rem; background: #fff; border: 2px solid var(--line); }
   .sign input { width: 20px; height: 20px; accent-color: var(--green); flex: 0 0 auto; margin: 0; }
   .sign.done { color: var(--green-dk); border-color: var(--green); }
@@ -196,11 +201,12 @@
       pay: '💰 Pay', rename: '✏️ Rename', del: '🗑 Delete',
       noPeople: 'No people yet.<br>Tap “Add person” above.',
       daysWord: 'days', wageSet: 'Wage {r}/day • OT {o}/hr', wageNone: 'Wage not set',
+      hBtn: 'H · hours', aH: 'Part-day hours on day {d}', hPh: 'hours', stH: 'Part-day hours', payH: '{h} part-day hrs × {r}',
       otLabel: 'OT (hrs)', otOther: 'Other…', otPh: 'hours',
       signed: 'Signed ✓', pending: 'Pending',
       aP: 'Present on day {d}', aA: 'Absent on day {d}',
       stTitle: '📊 {m} summary', stP: 'Present days', stA: 'Absent days', stOT: 'OT hours', stPct: 'Attendance %', stPend: 'OT signs pending (days)',
-      pctNote: 'Attendance % = Present ÷ (Present + Absent) × 100. Days left blank are not counted.',
+      pctNote: 'Attendance % = Present ÷ (Present + Absent) × 100. A part-day (H) counts as hours ÷ 8 present but takes a full day in the total. Blank days are not counted.',
       payTitle: '💰 Payment — {m}', payDays: '{n} days × {r}', payOT: '{h} hrs × {r}', payTotal: 'Total',
       advLabel: '➖ Advance taken (this month)', toPay: 'Amount to pay',
       payNote: 'Absent and blank days are not paid. OT pay includes hours whose sign is still pending.',
@@ -230,11 +236,12 @@
       pay: '💰 पेमेंट', rename: '✏️ नाम', del: '🗑 हटाएँ',
       noPeople: 'अभी कोई आदमी नहीं है।<br>ऊपर "नया आदमी जोड़ें" दबाएँ।',
       daysWord: 'दिन', wageSet: 'दिहाड़ी {r} • OT {o}/घंटा', wageNone: 'दिहाड़ी सेट नहीं',
+      hBtn: 'H · घंटे', aH: '{d} तारीख आंशिक घंटे', hPh: 'घंटे', stH: 'आंशिक दिन के घंटे', payH: '{h} आंशिक घंटे × {r}',
       otLabel: 'OT (घंटे)', otOther: 'अन्य…', otPh: 'घंटे',
       signed: 'साइन हुआ ✓', pending: 'साइन बाकी',
       aP: '{d} तारीख प्रेज़ेंट', aA: '{d} तारीख अपसेंट',
       stTitle: '📊 {m} का हिसाब', stP: 'प्रेज़ेंट दिन', stA: 'अपसेंट दिन', stOT: 'कुल OT घंटे', stPct: 'हाजिरी परसेंट', stPend: 'OT के साइन बाकी (दिन)',
-      pctNote: 'परसेंट = प्रेज़ेंट ÷ (प्रेज़ेंट + अपसेंट) × 100। जिन दिनों में कुछ नहीं भरा, वे गिनती में नहीं हैं।',
+      pctNote: 'परसेंट = प्रेज़ेंट ÷ (प्रेज़ेंट + अपसेंट) × 100। आंशिक दिन (H) घंटे ÷ 8 प्रेज़ेंट गिना जाता है, पर कुल में पूरा एक दिन रहता है। खाली दिन गिनती में नहीं हैं।',
       payTitle: '💰 {m} का पेमेंट', payDays: '{n} दिन × {r}', payOT: '{h} घंटे × {r}', payTotal: 'कुल',
       advLabel: '➖ एडवांस (इस महीने)', toPay: 'देना है',
       payNote: 'अपसेंट और खाली दिनों के पैसे नहीं जुड़ते। OT के पैसे में साइन बाकी वाले घंटे भी शामिल हैं।',
@@ -297,21 +304,23 @@
   function mName() { return t('months')[S.m]; }
 
   function calc(pid) {
-    var md = monthData(pid, false), P = 0, A = 0, OT = 0, pend = 0;
+    var md = monthData(pid, false), P = 0, A = 0, OT = 0, pend = 0, H = 0, ph = 0;
     for (var d in md) {
       if (+d > daysIn()) continue;
       var e = md[d];
       if (e.s === 'P') { P++; OT += e.ot || 0; if ((e.ot || 0) > 0 && !e.sg) pend++; }
       else if (e.s === 'A') A++;
+      else if (e.s === 'H') { H++; ph += e.h || 0; }
     }
-    return { P: P, A: A, OT: OT, pend: pend, pct: (P + A) ? P / (P + A) * 100 : null };
+    var den = P + A + H;
+    return { P: P, A: A, H: H, ph: ph, OT: OT, pend: pend, pct: den ? (P + ph / 8) / den * 100 : null };
   }
   function pctText(p) { return p === null ? '—' : (Math.round(p * 10) / 10) + '%'; }
   function advOf(pid) { return +S.adv[pid + '|' + mkey()] || 0; }
   function payOf(p) {
     var c = calc(p.id), rate = +p.rate || 0, otr = +p.otRate > 0 ? +p.otRate : rate / 8;
-    var dayPay = c.P * rate, otPay = c.OT * otr, total = dayPay + otPay, adv = advOf(p.id);
-    return { c: c, rate: rate, otr: otr, dayPay: dayPay, otPay: otPay, total: total, adv: adv, due: total - adv };
+    var fullPay = c.P * rate, partPay = c.ph * rate / 8, dayPay = fullPay + partPay, otPay = c.OT * otr, total = dayPay + otPay, adv = advOf(p.id);
+    return { c: c, rate: rate, otr: otr, fullPay: fullPay, partPay: partPay, dayPay: dayPay, otPay: otPay, total: total, adv: adv, due: total - adv };
   }
   function person() { return S.people.filter(function (p) { return p.id === S.sel; })[0]; }
 
@@ -392,11 +401,15 @@
   function cellHTML(d, e) {
     e = e || {};
     var wd = t('week')[new Date(S.y, S.m, d).getDay()];
-    var cls = e.s === 'P' ? ' p' : e.s === 'A' ? ' a' : '', ot = e.ot || 0, off = e.s !== 'P';
+    var cls = e.s === 'P' ? ' p' : e.s === 'A' ? ' a' : e.s === 'H' ? ' h' : '', ot = e.ot || 0, off = e.s !== 'P';
     var h = '<div class="day' + cls + '" data-d="' + d + '"><div class="dh"><b>' + d + '</b><span>' + wd + '</span></div>' +
       '<div class="pa"><button class="bp' + (e.s === 'P' ? ' on' : '') + '" data-act="P" aria-label="' + esc(t('aP', { d: d })) + '">P</button>' +
       '<button class="ba' + (e.s === 'A' ? ' on' : '') + '" data-act="A" aria-label="' + esc(t('aA', { d: d })) + '">A</button></div>' +
-      '<div class="ot"><select data-act="ot" aria-label="' + esc(t('otLabel')) + '"' + (off ? ' disabled' : '') + '>' + otOptions(ot, e.cu) + '</select>';
+      '<button class="hbtn' + (e.s === 'H' ? ' on' : '') + '" data-act="H" aria-label="' + esc(t('aH', { d: d })) + '">' + esc(t('hBtn')) + '</button>';
+    if (e.s === 'H') {
+      return h + '<div class="ot"><input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-act="hh" placeholder="' + esc(t('hPh')) + '" value="' + (e.h || '') + '"></div></div>';
+    }
+    h += '<div class="ot"><select data-act="ot" aria-label="' + esc(t('otLabel')) + '"' + (off ? ' disabled' : '') + '>' + otOptions(ot, e.cu) + '</select>';
     if (!off && (e.cu || OT_LIST.indexOf(ot) < 0))
       h += '<input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-act="otn" placeholder="' + esc(t('otPh')) + '" value="' + (ot || '') + '">';
     h += '</div>';
@@ -439,6 +452,7 @@
       '<div class="stat r"><b>' + c.A + '</b><span>' + t('stA') + '</span></div>' +
       '<div class="stat"><b>' + fmt(c.OT) + '</b><span>' + t('stOT') + '</span></div>' +
       '<div class="stat"><b>' + pctText(c.pct) + '</b><span>' + t('stPct') + '</span></div>' +
+      (c.H ? '<div class="stat wide"><b>' + fmt(c.ph) + '</b><span>' + t('stH') + ' (' + c.H + ' ' + t('daysWord') + ')</span></div>' : '') +
       '<div class="stat wide"><b>' + c.pend + '</b><span>' + t('stPend') + '</span></div></div>' +
       '<p class="note">' + t('pctNote') + '</p>';
   }
@@ -447,7 +461,8 @@
     var y = payOf(p), box = $('paybox');
     if (!y.rate) { box.innerHTML = '<h2>' + esc(t('payTitle', { m: mName() })) + '</h2><p class="note" style="margin:0">' + t('payHint') + '</p>'; return; }
     box.innerHTML = '<h2>' + esc(t('payTitle', { m: mName() })) + '</h2>' +
-      '<div class="line"><span>' + esc(t('payDays', { n: y.c.P, r: money(y.rate) })) + '</span><b>' + money(y.dayPay) + '</b></div>' +
+      '<div class="line"><span>' + esc(t('payDays', { n: y.c.P, r: money(y.rate) })) + '</span><b>' + money(y.fullPay) + '</b></div>' +
+      (y.c.ph ? '<div class="line"><span>' + esc(t('payH', { h: fmt(y.c.ph), r: money(y.rate / 8) })) + '</span><b>' + money(y.partPay) + '</b></div>' : '') +
       '<div class="line"><span>' + esc(t('payOT', { h: fmt(y.c.OT), r: money(y.otr) })) + '</span><b>' + money(y.otPay) + '</b></div>' +
       '<div class="line"><span>' + t('payTotal') + '</span><b>' + money(y.total) + '</b></div>' +
       '<div class="adv"><span>' + t('advLabel') + '</span><input type="number" inputmode="decimal" min="0" id="advIn" value="' + (y.adv || '') + '" placeholder="0"></div>' +
@@ -473,14 +488,21 @@
     var cell = b.closest('.day'); if (!cell) return;
     var d = +cell.getAttribute('data-d'), act = b.getAttribute('data-act'), e = entry(d);
     if (e.s === act) delete monthData(S.sel, true)[d];
-    else if (act === 'P') { e.s = 'P'; e.ot = e.ot || 0; }
-    else { e.s = 'A'; e.ot = 0; delete e.sg; delete e.cu; }
+    else if (act === 'P') { e.s = 'P'; e.ot = e.ot || 0; delete e.h; }
+    else if (act === 'H') { e.s = 'H'; e.ot = 0; delete e.sg; delete e.cu; e.h = e.h || 0; }
+    else { e.s = 'A'; e.ot = 0; delete e.sg; delete e.cu; delete e.h; }
     save(); refreshCell(cell, d);
   });
   $('cardArea').addEventListener('change', function (ev) {
     var tg = ev.target, act = tg.getAttribute('data-act'); if (!act || act === 'P' || act === 'A') return;
     var cell = tg.closest('.day'); if (!cell) return;
     var d = +cell.getAttribute('data-d'), e = entry(d);
+    if (act === 'hh') {
+      if (e.s !== 'H') return;
+      var hv = parseFloat(String(tg.value).replace(',', '.'));
+      e.h = hv > 0 ? Math.min(hv, 24) : 0;
+      save(); refreshCell(cell, d); return;
+    }
     if (e.s !== 'P') { if (!e.s) delete monthData(S.sel, true)[d]; return; }
     if (act === 'ot') {
       if (tg.value === 'custom') { e.cu = true; e.ot = 0; delete e.sg; }
@@ -499,19 +521,20 @@
   function renderSummary() {
     var h = '<div class="nameplate">' + t('sumTitle') + '<small>' + mName() + ' ' + S.y + '</small></div>';
     if (!S.people.length) { $('sumArea').innerHTML = h + '<div class="empty">' + t('noPeople2') + '</div>'; return; }
-    var C = t('cols'), T = { P: 0, A: 0, OT: 0, day: 0, ot: 0, tot: 0, adv: 0, due: 0 };
+    function presTxt(c) { return c.H ? c.P + ' +' + fmt(c.ph) + 'h' : String(c.P); }
+    var C = t('cols'), T = { H: 0, ph: 0,  P: 0, A: 0, OT: 0, day: 0, ot: 0, tot: 0, adv: 0, due: 0 };
     h += '<div class="tablewrap"><table><thead><tr>';
     C.forEach(function (c, i) { h += '<th' + (i === 1 ? ' class="l"' : '') + '>' + esc(c) + '</th>'; });
     h += '</tr></thead><tbody>';
     S.people.forEach(function (p, i) {
       var y = payOf(p), c = y.c, has = !!y.rate;
-      T.P += c.P; T.A += c.A; T.OT += c.OT; T.day += y.dayPay; T.ot += y.otPay; T.tot += y.total; T.adv += y.adv; T.due += y.due;
-      h += '<tr><td>' + (i + 1) + '</td><td class="nm l" data-id="' + p.id + '">' + esc(p.name) + '</td><td class="pr">' + c.P + '</td><td class="ab">' + c.A +
+      T.P += c.P; T.A += c.A; T.H += c.H; T.ph += c.ph; T.OT += c.OT; T.day += y.dayPay; T.ot += y.otPay; T.tot += y.total; T.adv += y.adv; T.due += y.due;
+      h += '<tr><td>' + (i + 1) + '</td><td class="nm l" data-id="' + p.id + '">' + esc(p.name) + '</td><td class="pr">' + presTxt(c) + '</td><td class="ab">' + c.A +
         '</td><td>' + pctText(c.pct) + '</td><td>' + fmt(c.OT) + '</td><td>' + (has ? money(y.dayPay) : '—') + '</td><td>' + (has ? money(y.otPay) : '—') +
         '</td><td><b>' + (has ? money(y.total) : '—') + '</b></td><td>' + (y.adv ? money(y.adv) : '—') + '</td><td class="due">' + (has ? money(y.due) : '—') + '</td></tr>';
     });
-    var tp = (T.P + T.A) ? T.P / (T.P + T.A) * 100 : null;
-    h += '</tbody><tfoot><tr><td></td><td class="l">' + t('grand') + '</td><td>' + T.P + '</td><td>' + T.A + '</td><td>' + pctText(tp) + '</td><td>' + fmt(T.OT) +
+    var tden = T.P + T.A + T.H, tp = tden ? (T.P + T.ph / 8) / tden * 100 : null;
+    h += '</tbody><tfoot><tr><td></td><td class="l">' + t('grand') + '</td><td>' + presTxt(T) + '</td><td>' + T.A + '</td><td>' + pctText(tp) + '</td><td>' + fmt(T.OT) +
       '</td><td>' + money(T.day) + '</td><td>' + money(T.ot) + '</td><td>' + money(T.tot) + '</td><td>' + money(T.adv) + '</td><td class="due">' + money(T.due) + '</td></tr></tfoot></table></div>' +
       '<p class="note">' + t('sumNote') + '</p>';
     $('sumArea').innerHTML = h;
