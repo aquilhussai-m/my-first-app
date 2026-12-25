@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>zayn house</title>
+<style>
+@font-face{font-family:Dev;font-weight:700;src:url(./node_modules/@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-700-normal.woff2)}
+body{margin:0;background:#000}canvas{width:100vw;max-width:177.8vh;display:block;margin:auto}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import {renderAt,canvas,DURATION} from './house.js';
+await document.fonts.load('700 30px Dev','ज़ायन');
+document.body.appendChild(canvas); window.renderAt=renderAt; window.canvas=canvas; window.ready=true;
+if(!location.search.includes('render')){const s=performance.now();(function loop(n){renderAt(((n-s)/1000)%DURATION);requestAnimationFrame(loop)})(s)}
+</script>

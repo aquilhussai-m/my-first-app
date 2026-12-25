@@ -1,0 +1,102 @@
+// The house, fixed once: 360 view outside, roof off, hall, the baby's path, the 10 inch railing gap, heights, and the colour of every person.
+// Units are metres. The front looks to +z. Front wall x -4..4 at z=0, house goes back to z=-8, first floor at y=F.
+import * as THREE from 'three';
+export const DURATION = 66;
+const W = 1280, H = 720, F = 3.3, TOP = 6.1, GAP = .254, BAR = .03;
+const R = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true}); R.setSize(W,H,false);
+export const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+const ctx = canvas.getContext('2d'), M = c => new THREE.MeshLambertMaterial({color:c});
+const wall = M(0xbd6b4e), cream = M(0xe8d3ab), tile = M(0xa5523a), rail = M(0xb4b8c0), wood = M(0x8a5a34), dark = M(0x3c2a1e), glass = M(0x5b7186), inner = M(0xe6b58c), floorM = M(0xd9c7a8),
+  sofa = M(0x6fa3a0), mat = M(0x8fb8b0), black = M(0x151515), skin = M(0xd9a066), hair = M(0x1c1c1c), green = M(0x4c8a4a), pot = M(0xa8583f), road = M(0x55585c), pave = M(0xb4afa4), red = M(0xc02a22), yellow = M(0xffd21f), white = M(0xf2f2f2);
+const S = new THREE.Scene(); S.background = new THREE.Color(0xbfd3e6); S.add(new THREE.HemisphereLight(0xffffff,0x9a9080,2.3)); const sun = new THREE.DirectionalLight(0xfff0d8,1.5); sun.position.set(-14,30,24); S.add(sun);
+const c = new THREE.PerspectiveCamera(45,W/H,.05,300);
+const clamp = (x,a=0,b=1) => Math.max(a,Math.min(b,x)), lin = (t,a,b) => clamp((t-a)/(b-a)), ramp = (t,a,b) => { const x = lin(t,a,b); return x*x*(3-2*x); }, lerp = (a,b,k) => a+(b-a)*k;
+const grp = (p,x=0,y=0,z=0) => { const g = new THREE.Group(); g.position.set(x,y,z); p.add(g); return g; };
+const add = (p,geo,m,x=0,y=0,z=0) => { const o = new THREE.Mesh(geo,m); o.position.set(x,y,z); p.add(o); return o; };
+const box = (p,m,w,h,d,x,y,z) => add(p,new THREE.BoxGeometry(w,h,d),m,x,y,z), orb = (p,m,r,x,y,z) => add(p,new THREE.SphereGeometry(r,20,14),m,x,y,z), cyl = (p,m,r,h,x,y,z) => add(p,new THREE.CylinderGeometry(r,r,h,12),m,x,y,z);
+
+// ---------- ground
+const world = grp(S); box(world,M(0x8f9a78),70,.1,70,0,-.12,0); box(world,pave,13,.12,13.4,0,-.05,-2.2); box(world,road,70,.1,6,0,-.06,8); box(world,road,6,.1,70,10.4,-.06,0);
+// ---------- house. A wall with one opening: [centre, width, bottom, top]
+const home = grp(S);
+function wallX(p,m,x0,x1,y0,y1,z,t,open){ const cuts = [...open].sort((a,b)=>a[0]-b[0]); let x = x0; for(const [cx,w,b,tp] of cuts){ const a = cx-w/2; if(a>x) box(p,m,a-x,y1-y0,t,(a+x)/2,(y0+y1)/2,z); if(b>y0) box(p,m,w,b-y0,t,cx,(b+y0)/2,z); if(tp<y1) box(p,m,w,y1-tp,t,cx,(tp+y1)/2,z); x = cx+w/2; } if(x1>x) box(p,m,x1-x,y1-y0,t,(x+x1)/2,(y0+y1)/2,z); }
+const D = [0,.95], WIN = [[-2.6,1.3],[2.6,1.3]];
+wallX(home,wall,-4,4,0,F,0,.2,[[0,.95,0,2.1],...WIN.map(([x,w])=>[x,w,.9,2.1])]);
+wallX(home,wall,-4,4,F,TOP,0,.2,[[0,.95,F,F+2.1],...WIN.map(([x,w])=>[x,w,F+.9,F+2.1])]);
+box(home,wall,.2,TOP,8,-4,TOP/2,-4); box(home,wall,.2,TOP,8,4,TOP/2,-4); wallX(home,wall,-4,4,0,TOP,-8,.2,[[2.6,1.2,F+.9,F+2]]);
+box(home,glass,1.2,1.1,.05,2.6,F+1.45,-8);
+for(const y of [0,F]){ for(const [x,w] of WIN){ box(home,glass,w,1.2,.05,x,y+1.5,-.02); box(home,cream,w+.3,.14,.3,x,y+2.17,.05); box(home,cream,w+.3,.14,.3,x,y+.84,.05); for(const s of [-1,1]) box(home,cream,.13,1.4,.26,x+s*(w/2+.06),y+1.5,.05); box(home,wood,.07,1.2,.09,x,y+1.5,.02); }
+  for(const s of [-1,1]) box(home,cream,.13,2.15,.26,s*.54,y+1.07,.05); box(home,cream,1.22,.14,.3,0,y+2.17,.05); }
+box(home,wood,.92,2.08,.06,0,1.04,-.02); orb(home,cream,.04,.33,1.05,.05);           // ground door, closed
+const bdoor = grp(home,-.47,F,-.05); box(bdoor,wood,.92,2.08,.05,.46,1.04,0); bdoor.rotation.y = 1.75;  // balcony door, left open into the hall
+for(const x of [-3.9,3.9]) box(home,cream,.42,TOP,.4,x,TOP/2,-.02);
+// balcony
+box(home,cream,8.6,.28,1.4,0,F-.14,.72); box(home,wall,8.5,.3,1.3,0,F-.42,.68); box(home,cream,8.6,.1,1.42,0,F-.6,.72);
+const RZ = 1.32, RX = 4.2, bars = []; const pitch = GAP+BAR;
+for(let x=pitch/2; x<RX; x+=pitch) for(const s of [-1,1]) bars.push(cyl(home,rail,BAR/2,.95,s*x,F+.475,RZ));
+for(let z=RZ-pitch; z>.15; z-=pitch) for(const s of [-1,1]) cyl(home,rail,BAR/2,.95,s*RX,F+.475,z);
+for(const s of [-1,1]) cyl(home,rail,.025,.98,s*RX,F+.49,RZ);
+box(home,rail,2*RX+.05,.05,.06,0,F+.97,RZ); for(const s of [-1,1]) box(home,rail,.06,.05,RZ-.1,s*RX,F+.97,(RZ+.1)/2);
+box(home,wood,.9,.06,.4,-2.7,F+.42,.42); box(home,wood,.9,.5,.05,-2.7,F+.7,.2); for(const x of [-3.1,-2.3]) box(home,wood,.05,.42,.38,x,F+.21,.42);   // bench
+cyl(home,pot,.14,.22,3.4,F+.11,.5); orb(home,green,.24,3.4,F+.4,.5);
+for(const [x,col] of [[2.1,0x7a56b8],[2.6,0xf0c4a0],[3.1,0x7fc0c8]]) box(home,M(col),.38,.45,.02,x,F+1.75,.75); box(home,black,1.7,.012,.012,2.6,F+1.98,.75);
+// roof (its own group so that it can be lifted off)
+const roof = grp(S); { const RH = 1.75, a = Math.atan2(RH,4.7), L = Math.hypot(RH,4.7); for(const s of [-1,1]){ const p = box(roof,tile,L,.16,10.2,s*4.7/2,TOP+RH/2+.05,-3.6); p.rotation.z = -s*a; }
+  const g = new THREE.Shape([new THREE.Vector2(-4,0),new THREE.Vector2(4,0),new THREE.Vector2(0,1.5)]); for(const z of [0,-8]) add(roof,new THREE.ExtrudeGeometry(g,{depth:.12,bevelEnabled:false}),wall,0,TOP,z-.06); box(roof,cream,.4,.7,.1,0,TOP+.72,.1); box(roof,cream,8,.1,7.8,0,TOP,-4); box(roof,cream,8.6,.14,1.5,0,TOP-.05,.7); }
+// upstairs hall: z 0..-5.5, landing and stairs behind it
+box(home,floorM,7.8,.12,7.8,0,F-.06,-4);
+const HZ = -5.5; wallX(home,inner,-3.9,3.9,F,TOP,HZ,.12,[[-1.9,1,F,F+2.1]]);
+for(const x of [-3.88,3.88]) box(home,inner,.04,TOP-F,5.4,x,(F+TOP)/2,-2.75);
+wallX(home,inner,-3.9,3.9,F,TOP,-.12,.04,[[0,.95,F,F+2.1],...WIN.map(([x,w])=>[x,w,F+.9,F+2.1])]);
+const gate = grp(home,-2.4,F,HZ); box(gate,dark,.98,2.08,.06,.49,1.04,0);
+for(let i=0;i<11;i++) box(home,pave,.4,.14,1.1,-.3+i*.38,F+.02-(i*.02),-6.9);           // stair head
+box(home,black,.08,.95,1.65,3.82,F+1.35,-2.75); box(home,wood,.42,.45,2,3.6,F+.22,-2.75);  // TV and its unit
+box(home,sofa,.85,.42,2.3,-3.35,F+.21,-2.75); box(home,sofa,.22,.85,2.3,-3.7,F+.42,-2.75); for(const z of [-3.95,-1.55]) box(home,sofa,.85,.62,.2,-3.35,F+.31,z);
+box(home,mat,2.5,.03,2,.5,F+.02,-2.9); const toy = grp(home,1.3,F,-3.5); box(toy,red,.5,.28,.36,0,.17,0); for(const [x,z,m] of [[.2,-2.5,white],[.95,-2.3,green],[-.2,-3.4,red],[1.4,-2.7,white]]) box(home,m,.11,.11,.11,x,F+.09,z);
+for(const [y,z] of [[1.6,-1.5],[1.6,-4.1]]) box(home,white,.03,.4,.32,3.85,F+y,z);
+// garden
+for(const [x,z] of [[3.1,.9],[3.6,1.3]]){ cyl(world,pot,.2,.32,x+.5,.16,z); orb(world,green,.5,x+.5,.85,z); } box(world,wall,.2,1.1,3.6,-5.2,.55,1.9); box(world,cream,.3,.12,3.7,-5.2,1.13,1.9); orb(world,M(0xb0468e),.55,-5.2,1.4,1.2);
+
+// ---------- people: every person owns one colour, never used twice
+function person(col,h){ const root = grp(S), m = M(col), b = grp(root); b.scale.setScalar(h/1.72); add(b,new THREE.CapsuleGeometry(.19,.34,6,14),m,0,1.15,0); const hd = grp(b,0,1.57,0); orb(hd,skin,.125,0,0,0).scale.y = 1.15; orb(hd,hair,.135,0,.04,-.03); orb(hd,skin,.025,0,-.01,.13);
+  const arm = s => { const g = grp(b,s*.25,1.35,0); add(g,new THREE.CapsuleGeometry(.055,.24,4,10),m,0,-.15,0); add(g,new THREE.CapsuleGeometry(.045,.24,4,10),skin,0,-.43,0); return g; };
+  const A = [arm(-1),arm(1)]; for(const s of [-1,1]){ add(b,new THREE.CapsuleGeometry(.08,.62,4,10),m,s*.1,.46,0); add(b,new THREE.CapsuleGeometry(.07,.1,4,10),hair,s*.1,.09,.03); } return {root,A,h}; }
+function baby(col){ const root = grp(S), m = M(col), b = grp(root,0,.2,0); const t = add(b,new THREE.CapsuleGeometry(.088,.2,6,14),m); t.rotation.x = Math.PI/2; const hd = grp(b,0,.11,.24); orb(hd,skin,.085,0,0,0); orb(hd,hair,.09,0,.022,-.018); orb(hd,skin,.018,0,-.01,.088); cyl(hd,hair,.012,.09,0,.13,0);
+  const L = [[-.075,.13],[.075,.13],[-.07,-.13],[.07,-.13]].map(([x,z],i)=>{ const g = grp(b,x,-.02,z); add(g,new THREE.CapsuleGeometry(.03,.1,4,8),skin,0,-.08,0); return g; }); return {root,L,hd}; }
+const CAST = [['ज़ायन',0x2a6fd6,1.72],['माँ',0xe05a94,1.62],['बच्ची',0xe8761e,0],['पिता',0x1f9e8f,1.74],['Delivery boy',0xc02a22,1.72],['डॉक्टर',0xffffff,1.73],['जज',0x15151c,1.72]];
+const ROAD = [['1 चायवाला',0x8b5a2b,1.68],['2 सब्ज़ीवाली',0x5d8a2f,1.56],['3 बुज़ुर्ग',0x9a9aa2,1.62],['4 पड़ोसन',0x7a3fb0,1.58],['5 छात्र',0x35c2e8,1.7],['6 छात्रा',0xb9c2ff,1.6],['7 मज़दूर',0xd6c21a,1.7],['8 दुकानदार',0x7b1733,1.74],['9 Scooter वाला',0x1c4b2c,1.72],['10 चाची',0xf3e6bd,1.55]];
+const main = CAST.map(([n,col,h])=>h?person(col,h):baby(col)), roadP = ROAD.map(([n,col,h])=>person(col,h)), zayn = main[0], pari = main[2];
+const phone = box(zayn.root,black,.08,.16,.015,-.27,.72,.06), ball = orb(S,yellow,.1,0,0,0);
+const dots = Array.from({length:26},()=>orb(S,red,.035,0,0,0));
+const PATH = [[.5,-2.7],[.25,-1.9],[.05,-1],[0,-.3],[0,.55],[0,1.05]];
+const along = k => { const u = clamp(k,0,.9999)*(PATH.length-1), i = Math.floor(u), f = u-i; return [lerp(PATH[i][0],PATH[i+1][0],f),lerp(PATH[i][1],PATH[i+1][1],f),Math.atan2(PATH[i+1][0]-PATH[i][0],PATH[i+1][1]-PATH[i][1])]; };
+
+// ---------- drawing
+const v = new THREE.Vector3();
+function text(s,x,y,size,align='center',col='#fff'){ ctx.font = `700 ${size}px Arial, Dev`; ctx.textAlign = align; const w = ctx.measureText(s).width, x0 = align==='center'?x-w/2:x; ctx.fillStyle = 'rgba(0,0,0,.66)'; ctx.fillRect(x0-10,y-size,w+20,size*1.42); ctx.fillStyle = col; ctx.fillText(s,x,y); }
+const pin = (s,x,y,z,size=22,col) => { v.set(x,y,z).project(c); if(v.z<1&&Math.abs(v.x)<.93&&Math.abs(v.y)<.93) text(s,(v.x+1)*W/2,(1-v.y)*H/2,size,'center',col); };
+const pt = (x,y,z) => { v.set(x,y,z).project(c); return [(v.x+1)*W/2,(1-v.y)*H/2]; };
+function measure(a,b,s,dx,dy,tick=10){ const p = pt(...a), q = pt(...b), an = Math.atan2(q[1]-p[1],q[0]-p[0])+Math.PI/2; ctx.strokeStyle = '#ffe23b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); for(const e of [p,q]){ ctx.moveTo(e[0]-Math.cos(an)*tick,e[1]-Math.sin(an)*tick); ctx.lineTo(e[0]+Math.cos(an)*tick,e[1]+Math.sin(an)*tick); } ctx.stroke(); text(s,(p[0]+q[0])/2+dx,(p[1]+q[1])/2+dy,24,'center','#ffe23b'); }
+const look = (fov,x,y,z,a,b,d) => { c.fov = fov; c.position.set(x,y,z); c.lookAt(a,b,d); c.updateProjectionMatrix(); c.updateMatrixWorld(); };
+const put = (p,x,y,z,f=0) => { p.root.visible = true; p.root.position.set(x,y,z); p.root.rotation.set(0,f,0); };
+const crawl = t => pari.L.forEach((g,i)=>g.rotation.x = Math.sin(t*8+(i===0||i===3?0:Math.PI))*.5);
+export function renderAt(t){
+  [...main,...roadP].forEach(p=>p.root.visible = false); dots.forEach(d=>d.visible = false); ball.visible = false; home.visible = world.visible = roof.visible = true; S.background.set(0xbfd3e6); zayn.A.forEach(a=>a.rotation.set(0,0,0)); bars.forEach(b=>b.material = rail);
+  let title = '', draw = () => {};
+  if(t<20){ const a = -.6+Math.PI*2*ramp(t,.5,19.5); look(42,Math.sin(a)*19,lerp(5,7,ramp(t,2,8)),-3+Math.cos(a)*19,0,3.5,-3);
+    const dg = (x,z) => Math.sin(a)*x+Math.cos(a)*z; title = 'घर बाहर से, चारों तरफ़';
+    draw = () => { if(dg(0,1)>.5){ pin('सामने: बालकनी सिर्फ़ यहाँ',0,TOP+2.5,0); } if(dg(1,0)>.6) pin('दाईं दीवार: सादी',4.1,4.6,-4); if(dg(-1,0)>.6) pin('बाईं दीवार: सादी',-4.1,4.6,-4); if(dg(0,-1)>.6) pin('पीछे: एक छोटी खिड़की',0,4,-8.1); }; }
+  else if(t<31){ roof.visible = false; const a = -.75+(t-20)*.075; look(40,Math.sin(a)*11,F+10.5,-2.6+Math.cos(a)*11,0,F,-2.6); title = 'पहली मंज़िल, छत हटाकर';
+    draw = () => { pin('TV',3.7,F+2,-2.75); pin('सोफ़ा',-3.4,F+1.1,-2.75); pin('खिलौने',.6,F+.5,-2.9); pin('मेन गेट (माँ यहाँ जाती है)',-1.9,F+2.5,HZ); pin('सीढ़ी',1.5,F+.5,-6.9); pin('बालकनी का खुला गेट',0,F+2.4,0); pin('बालकनी',2.3,F+.3,.9); }; }
+  else if(t<41){ roof.visible = true; const a = -Math.PI/2+Math.PI*2*ramp(t,31.3,40.7); const x = -.6, z = -2.7; look(70,x,F+1.5,z,x+Math.cos(a)*3,F+1.15,z+Math.sin(a)*3); title = 'Hall के अंदर, एक पूरा चक्कर';
+    draw = () => { pin('TV',3.8,F+2.1,-2.75); pin('मेन गेट',-1.9,F+1.9,HZ); pin('सोफ़ा',-3.5,F+1.1,-2.75); pin('बालकनी का गेट',0,F+1.9,0); }; }
+  else if(t<49){ roof.visible = false; const k = lin(t,42,48); const [x,z,f] = along(k); look(42,-1.6,F+7.6,-.5,.1,F,-1); put(pari,x,F+.02,z,f); if(k<1&&k>0) crawl(t); dots.forEach((d,i)=>{ const [a,b] = along(i/25); d.visible = i/25>k+.03; d.position.set(a,F+.07,b); });
+    title = 'बच्ची का रास्ता: hall → खुला गेट → ग्रिल'; draw = () => { pin('खिलौने',1.6,F+.3,-3.3); pin('खुला गेट',-1,F+.1,-.6); pin('बालकनी',1.6,F+.1,.7); pin('मेन गेट',-1.9,F+.3,-5.2); }; }
+  else if(t<56){ look(30,lerp(1.5,.9,ramp(t,49,55)),F+.75,RZ+lerp(4.4,3,ramp(t,49,55)),0,F+.4,RZ); const [x,z] = [0,lerp(.9,1.08,ramp(t,50,54))]; put(pari,x,F+.02,z,0); if(t<54) crawl(t*.6);
+    title = 'ग्रिल का गैप: 10 इंच, हर जगह बराबर'; draw = () => { measure([-GAP/2,F+.68,RZ],[GAP/2,F+.68,RZ],'10 इंच',0,-26); }; }
+  else if(t<60){ look(34,-2.5,2.3,15.5,-.2,3.1,0); put(zayn,-.9,.02,2.3,.0); zayn.A[1].rotation.x = -2.9; zayn.A[0].rotation.x = -2.9; put(pari,0,F+.02,1.05,0); title = 'ऊँचाई: हाथ उठाकर भी बालकनी तक नहीं पहुँचता';
+    draw = () => { measure([1.3,.02,1.5],[1.3,F,1.5],'करीब 11 फ़ीट',95,0); measure([-1.7,.02,2.3],[-1.7,1.72,2.3],'5 फ़ीट 8 इंच',-100,0); }; }
+  else { home.visible = roof.visible = world.visible = false; S.background.set(0xcfd4d8); look(30,0,1.6,13.4,0,1.55,0); main.forEach((p,i)=>put(p,(i-3)*1.5,2.05,0,i===2?.7:0)); roadP.forEach((p,i)=>put(p,(i-4.5)*1.12,-.45,0,0));
+    title = 'हर इंसान का अपना रंग, कोई रंग दोबारा नहीं'; draw = () => { CAST.forEach(([n],i)=>pin(n,(i-3)*1.5,1.78,0,20)); ROAD.forEach(([n],i)=>pin(n,(i-4.5)*1.12,-.72,0,15)); }; }
+  R.render(S,c); ctx.drawImage(R.domElement,0,0); draw(); text(title,28,52,28,'left');
+}
