@@ -7,6 +7,6 @@
     CAMS=1 node render.js          # cameras.mp4: हर shot में camera कहाँ है
     HOUSE=1 node render.js         # house.mp4: घर चारों तरफ़ से, गैप, और हर इंसान का रंग
     LANE=1 node render.js          # lane.mp4: गली, एक जैसे घर, अलग रंग
-    OPEN=1 node render.js          # opening.mp4: पहला scene, 1 मिनट, 11 shots
+    OPEN=1 node render.js          # opening.mp4: पहला scene, 45 सेकंड, 9 shots
     MINIMAP=1 OPEN=1 node render.js   # वही, कोने में camera की जगह वाला नक्शा
     node render.js stills 4,120    # frames/ में चुने हुए सेकंड की तस्वीरें
