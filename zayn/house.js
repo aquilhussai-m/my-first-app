@@ -119,7 +119,7 @@ export function renderAt(t){
 }
 
 // ---------- opening: drone down to Zayn on the main road, delivery scooter passes him, parks in the side gap by the baby's house
-export const OPEN = 37;
+export const OPEN = 60;
 const openG = grp(S); openG.visible = false;
 box(openG,M(0x8f9a78),260,.1,200,-20,-.16,8);
 box(openG,road,32,.1,6,-42,-.055,8); box(openG,road,9,.1,110,-55,-.05,8);                         // lane to the main road, main road
@@ -159,45 +159,81 @@ const carried = box(grp(openG),M(0xb98a52),.5,.42,.42,0,0,0).parent;
 const hole = box(openG,black,.9,2.06,.03,0,1.03,.03), leaf = grp(openG,-.46,0,.06); box(leaf,wood,.9,2.06,.05,.45,1.03,0); leaf.rotation.y = -1.9;   // the front door, open
 const toDoor = round([[-6.9,1.2],[-6.9,2.4],[0,2.4],[0,.15]],1.4), MAP = location.search.includes('minimap');
 const avg = s => { let x = 0, z = 0; for(let k=-3;k<=3;k++){ const p = ride(s+k*1.2); x += p[0]/7; z += p[1]/7; } return [x,z]; };
+// phone screen (reels change), and the things the street people work with
+const screen = add(zayn.A[0],new THREE.BoxGeometry(.074,.145,.004),new THREE.MeshBasicMaterial({color:0xffffff}),0,-.62,.063); screen.visible = false;
+const stall = (x,z,top,goods) => { const g = grp(openG,x,0,z); box(g,wood,.9,.75,1.5,0,.38,0); box(g,M(top),1,.06,1.6,0,.79,0); for(let k=0;k<6;k++) orb(g,M(goods[k%goods.length]),.11,(k%2)*.3-.15,.93,-.5+k*.2); };
+stall(-59.6,31,0x8a2b1d,[0xf2f2f2]); stall(-59.6,23,0x3c7a4a,[0x7bb32e,0xd62c2c,0xf0a020]);
+const sack = box(openG,M(0x9a7b4f),.5,.45,.75,0,0,0), broom = box(openG,M(0xb98a52),.05,1.3,.05,0,0,0), stick = box(openG,wood,.05,.95,.05,0,0,0), can = box(openG,M(0x2f7f9f),.22,.24,.3,0,0,0);
+const SHOTS = [
+  [0,'Drone: ऊपर से नीचे ज़ायन के पीछे','ज़ायन बड़ी सड़क पर mobile देखता आ रहा है'],
+  [6,'सामने से, camera पीछे हटता जाता है','ज़ायन का चेहरा और हाथ में mobile'],
+  [11,'कंधे के पीछे से, पास','Mobile पर music reels बदल रही हैं'],
+  [15,'बगल से, साथ-साथ','दुकानों पर सब अपने काम में, ज़ायन को ख़बर नहीं'],
+  [20,'पीछे से','Delivery boy scooter पर parcel लेकर पार करता है'],
+  [25,'Scooter के पीछे से','Scooter पतली गली में, गोल मोड़'],
+  [33,'सामने से, delivery boy के साथ घूमता है','Scooter खड़ा, parcel लेकर सामने वाले दरवाज़े से अंदर'],
+  [40,'गली के अंदर से, मोड़ की तरफ़','ज़ायन mobile देखते हुए गली में मुड़ता है'],
+  [44,'सामने से, पास','दो घर पीछे: नज़र अब भी mobile पर'],
+  [49,'सड़क के दूसरी तरफ़ से','एक घर पीछे: ऊपर बालकनी, बगल में scooter'],
+  [54,'पीछे से, camera एक जगह खड़ा','बच्ची के घर की तरफ़ बढ़ता है, scene यहीं ख़त्म']];
+const near = (s,x,y,z,size=18,max=17) => { if(c.position.distanceTo(new THREE.Vector3(x,y,z))<max) pin(s,x,y,z,size); };
 export function renderOpen(t){
-  renderAt(0); paint();                                                      // resets everything, then this view is set up
+  renderAt(0); paint();
   [...main,...roadP].forEach(p=>p.root.visible = false); openG.visible = lane.visible = home.visible = world.visible = roof.visible = true; lane.children.forEach(g=>g.visible = true); bdoor.rotation.y = 0;
-  const s = sAt(t), [sx,sz,sf] = ride(s), parked = t>=T+.7, IN = T+6.3, Z = IN+.7, B = Z+3.4;   // Z: Zayn's shots start, B: Zayn and the door in one frame, IN: the boy is inside
-  const wd = t<Z ? Math.min(30,19.8+t*1.3) : t<B ? 31+(t-Z)*2.3 : 68.7+(t-B)*1.4, [zx,zz,zf] = walk(wd);   // two cuts skip ahead
-  put(zayn,zx,0,zz,zf); step(zayn,t*5.4); zayn.A[0].rotation.x = -1.1;
-  scoot.position.set(sx,0,sz); scoot.rotation.y = sf; rider.root.visible = !parked; parcel.visible = !parked;
-  const boy = main[4], bw = track(toDoor), bd = Math.min(len(toDoor), Math.max(0,t-T-1.3)*len(toDoor)/(IN-T-1.3)), [bx0,bz0,bf] = bw(bd), here = parked && t<IN;
+  const n = SHOTS.filter(q=>t>=q[0]).length, u = t-SHOTS[n-1][0];
+  // Zayn: metres along the black line. Shots are separate clips, so he may skip ahead between them.
+  const wd = n<=7 ? 22+(t-22)*1.3 : n===8 ? 33+u*1.3 : n===9 ? 62+u*1.3 : n===10 ? 71+u*1.3 : 77+u*1.2, [zx,zz,zf] = walk(wd);
+  put(zayn,zx,0,zz,zf); step(zayn,t*5.4); zayn.A[0].rotation.x = -1.15; screen.visible = true; screen.material.color.set([0xff5f8f,0x39c6ff,0xffd23f,0x7dff9b,0xc58bff][Math.floor(t/1.4)%5]);
+  // delivery boy: scooter time runs on its own clock in each of his shots
+  const ts = n<5 ? 0 : n===5 ? t-16.5 : n===6 ? T-8+u : T+u, s = sAt(ts), [sx,sz,sf] = ride(s), parked = ts>=T+.7, IN = T+6.3;
+  scoot.visible = n>=5 || n===1; scoot.position.set(sx,0,sz); scoot.rotation.y = sf; rider.root.visible = !parked; parcel.visible = !parked;
+  const boy = main[4], bw = track(toDoor), bd = Math.min(len(toDoor), Math.max(0,ts-T-1.3)*len(toDoor)/(IN-T-1.3)), [bx0,bz0,bf] = bw(bd), here = n===7 && parked && ts<IN;
   carried.visible = here; if(here){ put(boy,bx0,0,bz0,bd?bf:0); if(bd) step(boy,t*7); boy.A.forEach(a=>a.rotation.x = -1); carried.position.set(bx0+Math.sin(bd?bf:0)*.4, 1.05, bz0+Math.cos(bd?bf:0)*.4); carried.rotation.y = bd?bf:0; }
-  const open = t>IN-1.1 && t<IN+.7; hole.visible = leaf.visible = open; gdoor.visible = !open;
-  const spots = [[-51.2,-20],[-58.8,-4],[-58.8,2],[-58.8,26],[-51.2,-12],[-58.8,13],[6,10.9],[5.6,5],[-30,10.9],[-48,5.2]];
-  roadP.forEach((p,i)=>{ const [x,z] = spots[i], walks = i%2===0, main2 = x<-49; put(p, x+(walks&&!main2?-t*.5:0), 0, z+(walks&&main2?t*.6:0), walks?(main2?0:-Math.PI/2):(z>8?Math.PI:0)); if(walks) step(p,t*5+i); });
-  let cam, at, fov = 52, title;
-  if(t<Z){
-    const k = ramp(t,0,4.2), f = ramp(t,5.8,7.8), e = ramp(t,T-2.8,T+.2), [bx,bz] = avg(s-10), [ax,az] = avg(s+3);
-    const mix = (a,b,c,d) => lerp(lerp(lerp(a,b,k),c,f),d,e);
-    fov = mix(52,54,52,44);
-    cam = [mix(-98,-54.4,bx,-7.2), mix(50,5.2,5.2,6.5), mix(62,zz+10,bz,14)];
-    at = [mix(-28,-54.4,ax,-6), mix(0,1.3,1,1), mix(2,zz-6,az,-1.5)];
-    title = t<3.5 ? 'Drone shot: ऊपर से ज़ायन तक' : t<7 ? 'Delivery boy ज़ायन को पार करता है' : t<T-1 ? 'Scooter गली में, बच्ची के घर की तरफ़' : t<T+1.3 ? 'Scooter: दो घरों के बीच खड़ा' : 'Delivery boy parcel लेकर सामने वाले गेट की तरफ़';
-    const g = ramp(t,T+1,T+3); cam = cam.map((v,i)=>lerp(v,[-3.5,5,14][i],g)); at = at.map((v,i)=>lerp(v,[-2.5,1,0][i],g));   // pan along with him to the door
-  } else {
-    const turn = t<B; cam = turn ? [-58.5,5.5,17] : [-28.5,3.1,10.5]; at = turn ? [-50,1.2,6.5] : [-6,1.3,1]; fov = turn?52:40;
-    title = turn ? 'ज़ायन पतली गली में मुड़ता है' : t<B+3.5 ? 'ज़ायन दो घर पीछे, scooter गली में खड़ा' : 'ज़ायन एक घर पीछे, अब भी mobile में';
-  }
+  const open = n===7 && ts>IN-1.1 && ts<IN+.6; hole.visible = leaf.visible = open; gdoor.visible = !open;
+  // the ten street people, each with one job
+  const [p1,p2,p3,p4,p5,p6,p7,p8,p9,p10] = roadP, w = Math.sin(t*4);
+  put(p1,-60.6,0,31,Math.PI/2); p1.A[0].rotation.x = -1.3+w*.35; p1.A[1].rotation.x = -.9;
+  put(p2,-60.6,0,23,Math.PI/2); p2.A[0].rotation.x = -.9-w*.3; p2.A[1].rotation.x = -.9+w*.3;
+  const oz = 14+t*.35; put(p3,-58.3,0,oz,0); step(p3,t*2.6,.25); p3.A[1].rotation.x = -.5; stick.position.set(-58.6,.48,oz+.45);
+  put(p4,-50.6,0,20,Math.PI/2); p4.A[0].rotation.x = -1.1+Math.sin(t*2)*.4;
+  const kz = 40-t*.9; put(p5,-58.4,0,kz,Math.PI); step(p5,t*5); put(p6,-59.3,0,kz+.1,Math.PI); step(p6,t*5+1); p5.A[0].rotation.x = -.7+w*.25;
+  const lz = 9+t*.55; put(p7,-51.4,0,lz,0); step(p7,t*4,.35); p7.A[0].rotation.x = p7.A[1].rotation.x = -2.6; sack.position.set(-51.4,1.85,lz);
+  put(p8,-50.4,0,32.5,-Math.PI/2); p8.A[0].rotation.x = p8.A[1].rotation.x = -.6+Math.sin(t*5)*.25; broom.position.set(-50.95,.66,32.5+Math.sin(t*5)*.2);
+  put(p9,-21,0,3.4,Math.PI); p9.A[0].rotation.x = -1.2+w*.1; can.position.set(-20.72,1.02,2.85);
+  put(p10,2.4,0,13.6,Math.PI); p10.A[0].rotation.x = -.8+w*.3; p10.A[1].rotation.x = -.4;
+  // camera for this shot
+  let cam, at, fov = 50;
+  if(n===1){ const k = ramp(t,0,5.6); fov = 52; cam = [lerp(-98,-54.4,k), lerp(50,5,k), lerp(75,zz+9,k)]; at = [lerp(-28,-55,k), lerp(0,1.2,k), lerp(12,zz-4,k)]; }
+  else if(n===2){ cam = [zx+1.5,1.85,zz-4.4]; at = [zx,1.2,zz]; fov = 42; }
+  else if(n===3){ zayn.root.updateMatrixWorld(true); const p = screen.getWorldPosition(new THREE.Vector3()); cam = [zx+1.05,2.35,zz+.85]; at = [p.x,p.y,p.z-.1]; fov = 36; }
+  else if(n===4){ cam = [zx+5.2,2,zz-1.5]; at = [zx-2,1.1,zz-1]; fov = 52; }
+  else if(n===5){ cam = [-54.4,4.4,zz+8.5]; at = [-54.6,1.2,zz-7]; fov = 52; }
+  else if(n===6){ const [bx,bz] = avg(s-10), [ax,az] = avg(s+3); cam = [bx,5.2,bz]; at = [ax,1,az]; fov = 54; }
+  else if(n===7){ const g = ramp(ts,T+1,T+3); cam = [lerp(-7.2,-3.5,g), lerp(6.5,5,g), 14]; at = [lerp(-6,-2.5,g), 1, lerp(-1.5,0,g)]; fov = 44; }
+  else if(n===8){ cam = [-48.5,2.2,9.8]; at = [-55,1.1,8.2]; fov = 40; }
+  else if(n===9){ cam = [zx+4.6,1.85,zz+1.7]; at = [zx,1.2,zz]; fov = 46; }
+  else if(n===10){ cam = [zx+.6,3,14.6]; at = [zx+2,1.9,3]; fov = 54; }
+  else { cam = [-21,3.1,10.6]; at = [-4,2,0]; fov = 44; }
   look(fov,...cam,...at); R.render(S,c); ctx.drawImage(R.domElement,0,0);
-  if(t<2.6){ pin('बड़ी सड़क',-55,5,-8,24); pin('पतली गली',-30,1,8,24); pin('बच्ची का घर',0,TOP+2.6,0,24,'#ffe23b'); }
-  else if(t<7){ pin('ज़ायन',zx,2.35,zz,22); if(t>4.4) pin('Delivery boy',sx,2.3,sz,22); }
-  else if(t<Z){ if(here) pin('Delivery boy',bx0,2.3,bz0,22); else if(t<T+1) pin('Delivery boy',sx,2.3,sz,22); if(t>11) pin('बच्ची का घर',0,TOP+1.5,0,22,'#ffe23b'); }
-  else { pin('ज़ायन',zx,2.35,zz,22); if(t>=B){ pin('बच्ची का घर',0,TOP+.3,0,22,'#ffe23b'); pin('Scooter',sx,1.8,sz,20); } }
-  text(title,28,52,28,'left');
-  if(MAP){ const W = 400, H = 270, ox = 1280-W-16, oy = 720-H-16, P = (x,z) => [ox+(Math.max(-64,Math.min(14,x))+64)*W/78, oy+(Math.max(-16,Math.min(38,z))+16)*H/54];
+  if(n===1){ if(t<3.2){ pin('बड़ी सड़क',-55,5,-8,24); pin('पतली गली',-30,1,8,24); pin('बच्ची का घर',0,TOP+2.6,0,24,'#ffe23b'); } else pin('ज़ायन',zx,2.35,zz,22); }
+  if(n===2||n===5) pin('ज़ायन',zx,2.3,zz,20);
+  if(n!==1&&n!==3){ near('चायवाला: चाय बना रहा',-60.6,2.1,31); near('सब्ज़ीवाली: तौल रही',-60.6,2,23); near('बुज़ुर्ग: छड़ी से टहलते',-58.3,2,oz); near('पड़ोसन: फल ख़रीद रही',-50.6,2,20); near('दो छात्र: बातें करते',-58.8,2.45,kz);
+    near('मज़दूर: बोरी ढोते',-51.4,2.4,lz); near('दुकानदार: झाड़ू',-50.4,2.1,32.5); near('पड़ोसी: पौधों में पानी',-21,2.1,3.4); near('चाची: पड़ोस से बात',2.4,1.95,13.6); }
+  if(n===5) pin('Delivery boy',sx,2.3,sz,22);
+  if(n===6){ pin('Delivery boy',sx,2.3,sz,22); if(u>3) pin('बच्ची का घर',0,TOP+1.5,0,22,'#ffe23b'); }
+  if(n===7){ if(here) pin('Delivery boy',bx0,2.3,bz0,22); else pin('Scooter',sx,1.8,sz,20); }
+  if(n>=9){ pin('बच्ची का घर',0,TOP+.3,0,22,'#ffe23b'); pin('Scooter',sx,1.7,sz,18); }
+  if(n===2||n===3||n===4) for(let i=0;i<4;i++){ const k = (t*.7+i*.25)%1, [px,py] = pt(zx+.3,1.45+k*.9,zz-.45); ctx.fillStyle = `rgba(255,226,59,${1-k})`; ctx.font = '700 34px Arial'; ctx.fillText(i%2?'♪':'♫',px+Math.sin(k*9+i)*34,py); }
+  text(`Shot ${n}/11   Camera: ${SHOTS[n-1][1]}`,28,48,24,'left'); text(SHOTS[n-1][2],28,92,28,'left','#ffe23b');
+  if(n===2||n===9) text('असली video में ज़ायन ऐसा:',1264,36,20,'right');
+  if(MAP){ const W = 320, H = 250, ox = 1280-W-14, oy = 720-H-14, P = (x,z) => [ox+(Math.max(-64,Math.min(14,x))+64)*W/78, oy+(Math.max(-16,Math.min(56,z))+16)*H/72];
     const box2 = (x0,z0,x1,z1,col) => { const [a,b] = P(x0,z0), [d,e] = P(x1,z1); ctx.fillStyle = col; ctx.fillRect(a,b,d-a,e-b); };
-    ctx.fillStyle = '#f4f1ea'; ctx.fillRect(ox,oy,W,H); box2(-59.5,-16,-50.5,38,'#9a9da1'); box2(-50.5,5,14,11,'#9a9da1'); box2(7.4,-16,13.4,38,'#9a9da1');
+    ctx.fillStyle = '#f4f1ea'; ctx.fillRect(ox,oy,W,H); box2(-59.5,-16,-50.5,56,'#9a9da1'); box2(-50.5,5,14,11,'#9a9da1'); box2(7.4,-16,13.4,56,'#9a9da1');
     for(const x of [-36,-24,-12,0]) for(const far of [0,1]) box2(x-4,far?16:-8,x+4,far?24:0, x===0&&!far?'#d8765a':'#cfc8ba');
-    const [cx,cy] = P(cam[0],cam[2]), [tx,ty] = P(at[0],at[2]), a = Math.atan2(at[2]-cam[2],at[0]-cam[0]), h = Math.atan(Math.tan(fov*Math.PI/360)*16/9);
-    ctx.save(); ctx.beginPath(); ctx.rect(ox,oy,W,H); ctx.clip(); ctx.fillStyle = 'rgba(255,190,0,.35)'; ctx.beginPath(); ctx.moveTo(cx,cy); for(const d of [-h,h]) ctx.lineTo(cx+Math.cos(a+d)*110,cy+Math.sin(a+d)*110); ctx.fill();
-    const dot = (x,z,col,r=6) => { const [u,v] = P(x,z); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(u,v,r,0,7); ctx.fill(); };
-    dot(zx,zz,'#1f5fd0'); if(t<IN) dot(here?bx0:sx, here?bz0:sz,'#d02a22'); dot(cam[0],cam[2],'#111',9); dot(cam[0],cam[2],'#ffbf00',5); ctx.restore();
-    ctx.strokeStyle = '#222'; ctx.lineWidth = 3; ctx.strokeRect(ox,oy,W,H); text('पीला: camera   नीला: ज़ायन   लाल: delivery boy',ox+W,oy-12,18,'right'); }
-  openG.visible = carried.visible = false; bdoor.rotation.y = 1.75;
+    const [cx,cy] = P(cam[0],cam[2]), a = Math.atan2(at[2]-cam[2],at[0]-cam[0]), h = Math.atan(Math.tan(fov*Math.PI/360)*16/9);
+    ctx.save(); ctx.beginPath(); ctx.rect(ox,oy,W,H); ctx.clip(); ctx.fillStyle = 'rgba(255,190,0,.4)'; ctx.beginPath(); ctx.moveTo(cx,cy); for(const d of [-h,h]) ctx.lineTo(cx+Math.cos(a+d)*80,cy+Math.sin(a+d)*80); ctx.fill();
+    const dot = (x,z,col,r=5) => { const [p,q] = P(x,z); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p,q,r,0,7); ctx.fill(); };
+    dot(zx,zz,'#1f5fd0'); if(n>=5 && !(n===7&&ts>=IN)) dot(here?bx0:sx, here?bz0:sz,'#d02a22'); dot(cam[0],cam[2],'#111',8); dot(cam[0],cam[2],'#ffbf00',4); ctx.restore();
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 3; ctx.strokeRect(ox,oy,W,H); text('पीला: camera  नीला: ज़ायन  लाल: delivery boy',ox+W,oy-10,15,'right'); }
+  openG.visible = carried.visible = screen.visible = false; bdoor.rotation.y = 1.75;
 }
