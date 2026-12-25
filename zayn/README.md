@@ -1,0 +1,7 @@
+# 3D draft: भाग 1, scene 3 से 11
+
+करीब 6 मिनट, 16:9, सादे आकार। सिर्फ़ camera, movement और timing तय करने के लिए।
+
+    npm install
+    node render.js                 # draft.mp4 (Playwright और FFmpeg चाहिए)
+    node render.js stills 4,120    # frames/ में चुने हुए सेकंड की तस्वीरें
