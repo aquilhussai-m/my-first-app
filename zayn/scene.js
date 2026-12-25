@@ -94,14 +94,14 @@ function house(x,z,w,h,d,m,dir){ const g = grp(S,x,0,z); box(g,m,w,h,d,0,h/2,0);
 const mats = [C.h1,C.h2,C.h3];
 for(let i=1;i<=6;i++) house(-10*i,-8.2,8.6,[6.6,9.6,6.6,3.6,9.6,6.6][i-1],7.4,mats[i%3],1);
 for(let i=1;i<=3;i++) house(10*i,-8.2,8.6,6.6,7.4,mats[(i+1)%3],1);
-for(let i=-6;i<=3;i++) house(10*i,9,8.6,[6.6,3.6,6.6][(i+9)%3],8,mats[(i+7)%3],-1);
+const south = []; for(let i=-6;i<=3;i++) south.push(house(10*i,9,8.6,[6.6,3.6,6.6][(i+9)%3],8,mats[(i+7)%3],-1));
 for(let i=0;i<12;i++){ house(-88,-60+i*10,8.6,6.6,8,mats[i%3],1).rotation.y = E; if(i<5||i>7) house(-68.5,-60+i*10,8.6,6.6,8,mats[(i+1)%3],1).rotation.y = Wt; }
 for(let i=0;i<7;i++){ const z = -20+i*9; box(S,C.cloth,1.6,.9,2.4,-84.2,.45,z); box(S,[C.boy,C.ball,C.cloth][i%3],2.2,.08,2.8,-84.2,2.3,z); for(const s of [-1,1]) box(S,C.wood,.06,2.3,.06,-83.3,1.15,z+s*1.2); }
 
 // Sana's house: solid ground floor, hollow first floor
 const F = 3.3, home = grp(S);
 box(home,C.home,9,F-.1,7.4,0,(F-.1)/2,-8.2); box(home,C.wood,1.1,2.2,.1,-2.6,1.1,-4.45); box(home,C.glass,1.6,1.3,.08,2.2,1.8,-4.47);
-box(home,C.floor,9,.1,7.4,0,F-.05,-8.2); box(home,C.home,9.2,.2,7.6,0,F+3,-8.2);
+box(home,C.floor,9,.1,7.4,0,F-.05,-8.2); const roof = box(home,C.home,9.2,.2,7.6,0,F+3,-8.2);
 const wall = (m,w,h,d,x,y,z) => box(home,m,w,h,d,x,F+y,z);
 wall(C.home,.15,3,7.4,-4.45,1.5,-8.2); wall(C.home,.15,3,7.4,4.45,1.5,-8.2);
 const D0 = .5, D1 = 1.9;                       // balcony gate opening
@@ -219,4 +219,38 @@ export function renderAt(out){ const time = story(out); T = time; reset(); peopl
   s[2](time-s[0]); clearLens(); renderer.render(S,c); ctx.drawImage(renderer.domElement,0,0);
   const sc = scenes.find(q=>time<q[1]) || scenes[scenes.length-1]; text(`Scene ${sc[2]}: ${sc[3]}`,28,48,24,'left',12);
   if((time>=109&&time<125)||(time>=229&&time<240)||(time>=275&&time<283)) marker(); const l = lines.find(q=>time>=q[0]&&time<q[1]); if(l) text(l[2],W/2,H-46,32,'center',18);
+}
+
+// ---------- where the camera stands: [from, to, subject distance, place]. Big view = the set, small view = what the lens sees.
+const CAMS = [[3,6,5,'बगल से, साथ-साथ चलता है'],[17,20,1.2,'कंधे के पीछे से, phone पर'],[33.5,36.5,4,'सामने से, पीछे हटता हुआ'],[48,51,3.6,'Hall के कोने से, चौड़ा'],[63,66,2.4,'बच्ची की ऊँचाई, सामने से'],
+  [73.6,76.6,3.2,'बच्ची की ऊँचाई, परदे के सामने'],[86,89,3.4,'फ़र्श के पास, नीचे से'],[96,99,4.5,'Hall के पीछे के कोने से'],[109.5,112.5,11,'पीछे से, सिर से ऊपर'],[128,131,4,'सोफ़े की तरफ़ से, चौड़ा'],
+  [141,144,3.4,'सीढ़ी की तरफ़ से'],[164,167,3,'Delivery boy के पीछे से'],[178,181,3,'परी के पीछे से'],[197.5,200.4,2,'परी के चेहरे के सामने'],[212,215,2.6,'बालकनी से अंदर की ओर'],
+  [221,224,3.6,'सामने से, साथ चलता हुआ'],[231,234,7,'पीछे ऊपर से, चौड़ा'],[244.2,246.6,3.8,'बालकनी के बाहर से'],[254,257,1.8,'सना के पास, बगल से'],[270,273,2.4,'ग्रिल के बाहर, सामने से'],
+  [277,280,4,'नीचे से, सड़क के पास'],[283.5,286.5,2.4,'ऊपर से, पैरों पर'],[289.4,292.4,2.2,'चेहरे के पास'],[296,298.9,10.5,'ज़ायन की नज़र से, नीचे से ऊपर'],[300.4,303.1,5,'बगल से, साथ दौड़ता हुआ'],
+  [303.3,306.3,5,'सड़क से, नीचे से ऊपर'],[309,312,2.6,'ज़मीन के पास'],[327,330,1.9,'धीरे-धीरे पास जाता है'],[343,346,5.6,'बालकनी से सीधे नीचे']];
+const EACH = 2.1;
+export const CAM_DURATION = CAMS.length*EACH;
+const rig = grp(S); rig.visible = false;
+const flat = (col,o=1) => new THREE.MeshBasicMaterial({color:col,transparent:o<1,opacity:o,side:THREE.DoubleSide,depthWrite:o===1});
+const body = grp(rig); box(body,flat(0x15803d),.34,.3,.46,0,0,.23); box(body,flat(0x22c55e),.2,.12,.3,0,.22,.25);
+{ const l = add(body,new THREE.CylinderGeometry(.11,.13,.2,20),flat(0x0b3b1d),0,0,-.08); l.rotation.x = Math.PI/2; }
+body.children.forEach((m,i)=>{ m.material.depthTest = false; m.renderOrder = 10+i; });   // never hidden behind a roof
+const coneGeo = new THREE.BufferGeometry(), cone = new THREE.Mesh(coneGeo,flat(0x22c55e,.22)), lineGeo = new THREE.BufferGeometry(), edges = new THREE.LineSegments(lineGeo,new THREE.LineBasicMaterial({color:0x16a34a}));
+cone.frustumCulled = edges.frustumCulled = false; rig.add(cone,edges);
+const eye = new THREE.PerspectiveCamera(40, W/H, .1, 600), mid = new THREE.Vector3(), fwd = new THREE.Vector3();
+const small = document.createElement('canvas'); small.width = 512; small.height = 288; const sctx = small.getContext('2d');
+export function renderCams(out){
+  const i = Math.min(CAMS.length-1,Math.floor(out/EACH)), [a,b,dist,place] = CAMS[i], time = lerp(a,b,(out-i*EACH)/EACH);
+  T = time; reset(); people(time); const sh = shots.find(q=>time<q[1]); sh[2](time-sh[0]); clearLens();
+  rig.visible = false; roof.visible = true; south.forEach(h=>h.visible = true); renderer.render(S,c); sctx.drawImage(renderer.domElement,0,0,512,288);
+  c.updateMatrixWorld(); rig.visible = true; rig.position.copy(c.position); rig.quaternion.copy(c.quaternion);
+  const size = clamp(dist/4,.5,1.5); body.scale.setScalar(size);
+  const h = Math.tan(c.fov*Math.PI/360)*dist, w = h*W/H, P = [[0,0,0],[-w,-h,-dist],[w,-h,-dist],[w,h,-dist],[-w,h,-dist]], tri = [0,1,2,0,2,3,0,3,4,0,4,1], ln = [0,1,0,2,0,3,0,4,1,2,2,3,3,4,4,1];
+  coneGeo.setAttribute('position',new THREE.Float32BufferAttribute(tri.flatMap(k=>P[k]),3)); lineGeo.setAttribute('position',new THREE.Float32BufferAttribute(ln.flatMap(k=>P[k]),3));
+  roof.visible = false; south.forEach(q=>q.visible = false);
+  c.getWorldDirection(fwd); mid.copy(c.position).addScaledVector(fwd,dist*.5); const d = Math.max(4.2,dist*1.25+2.2), inside = c.position.y>F && c.position.z<-3;
+  eye.position.set(mid.x+d*.45,mid.y+d*(inside?1.25:.95),mid.z+d*(inside?.55:.95)); eye.lookAt(mid); eye.setViewOffset(W,H,130,30,W,H); renderer.render(S,eye); rig.visible = false;
+  ctx.drawImage(renderer.domElement,0,0);
+  ctx.fillStyle = '#22c55e'; ctx.fillRect(W-540,H-316,520,296); ctx.drawImage(small,W-536,H-312); text('Camera को यह दिखता है',W-280,H-330,20,'center',10);
+  text(`Shot ${i+1} / ${CAMS.length}   ${Math.round(c.getFocalLength())} mm`,28,52,28,'left',12); text('Camera: '+place,28,104,28,'left',12);
 }

@@ -3,14 +3,15 @@
 const {chromium} = require('playwright');
 const {spawn, execFileSync} = require('child_process');
 const fs = require('fs'), path = require('path');
-const DURATION = eval(fs.readFileSync(path.join(__dirname,'scene.js'),'utf8').match(/const EDIT = (\[[\s\S]*?\]\]);/)[1]).reduce((a,[p,q,v]) => a+(q-p)/v, 0);
+const CAMS = process.env.CAMS === '1', FILE = CAMS ? 'cameras.mp4' : 'draft.mp4';   // CAMS=1 shows where the camera stands
+const DURATION = CAMS ? 29*2.1 : eval(fs.readFileSync(path.join(__dirname,'scene.js'),'utf8').match(/const EDIT = (\[[\s\S]*?\]\]);/)[1]).reduce((a,[p,q,v]) => a+(q-p)/v, 0);
 const FPS = 24, D = f => path.join(__dirname, f);
 const type = f => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.woff2') ? 'font/woff2' : 'text/html';
 async function open(browser){
   const page = await browser.newPage();
   page.on('pageerror', e => { console.error(e.message); process.exit(1); });
   await page.route('http://film/**', r => { const f = D(new URL(r.request().url()).pathname); r.fulfill({body:fs.readFileSync(f), contentType:type(f)}); });
-  await page.goto('http://film/index.html?render');
+  await page.goto('http://film/index.html?render'+(CAMS?'&cams':''));
   await page.waitForFunction('window.ready');
   return async t => Buffer.from((await page.evaluate(t => { renderAt(t); return canvas.toDataURL('image/jpeg', .9); }, t)).split(',')[1], 'base64');
 }
@@ -32,7 +33,7 @@ async function part(browser, i, a, b){
     const N = Math.round(DURATION*FPS), P = 4, cut = i => Math.round(N*i/P);
     await Promise.all([0,1,2,3].map(i => part(browser, i, cut(i), cut(i+1))));
     fs.writeFileSync(D('frames.txt'), [0,1,2,3].map(i => `file 'seg${i}.mp4'`).join('\n'));
-    execFileSync('ffmpeg', ['-y','-loglevel','error','-f','concat','-i',D('frames.txt'),'-c','copy','-movflags','+faststart',D('draft.mp4')]);
+    execFileSync('ffmpeg', ['-y','-loglevel','error','-f','concat','-i',D('frames.txt'),'-c','copy','-movflags','+faststart',D(FILE)]);
     [0,1,2,3].forEach(i => fs.unlinkSync(D(`seg${i}.mp4`))); fs.unlinkSync(D('frames.txt'));
   }
   await browser.close();

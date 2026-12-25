@@ -4,4 +4,5 @@
 
     npm install
     node render.js                 # draft.mp4 (Playwright और FFmpeg चाहिए)
+    CAMS=1 node render.js          # cameras.mp4: हर shot में camera कहाँ है
     node render.js stills 4,120    # frames/ में चुने हुए सेकंड की तस्वीरें
