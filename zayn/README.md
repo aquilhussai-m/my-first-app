@@ -6,4 +6,5 @@
     node render.js                 # draft.mp4 (Playwright और FFmpeg चाहिए)
     CAMS=1 node render.js          # cameras.mp4: हर shot में camera कहाँ है
     HOUSE=1 node render.js         # house.mp4: घर चारों तरफ़ से, गैप, और हर इंसान का रंग
+    LANE=1 node render.js          # lane.mp4: गली, एक जैसे घर, अलग रंग
     node render.js stills 4,120    # frames/ में चुने हुए सेकंड की तस्वीरें

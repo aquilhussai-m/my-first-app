@@ -1,7 +1,7 @@
 // The house, fixed once: 360 view outside, roof off, hall, the baby's path, the 10 inch railing gap, heights, and the colour of every person.
 // Units are metres. The front looks to +z. Front wall x -4..4 at z=0, house goes back to z=-8, first floor at y=F.
 import * as THREE from 'three';
-export const DURATION = 66;
+export const DURATION = 66, LANE = 26;   // the lane clip follows the house clip
 const W = 1280, H = 720, F = 3.3, TOP = 6.1, GAP = .254, BAR = .03;
 const R = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true}); R.setSize(W,H,false);
 export const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
@@ -43,6 +43,13 @@ for(const [x,col] of [[2.1,0x7a56b8],[2.6,0xf0c4a0],[3.1,0x7fc0c8]]) box(home,M(
 // roof (its own group so that it can be lifted off)
 const roof = grp(S); { const RH = 1.75, a = Math.atan2(RH,4.7), L = Math.hypot(RH,4.7); for(const s of [-1,1]){ const p = box(roof,tile,L,.16,10.2,s*4.7/2,TOP+RH/2+.05,-3.6); p.rotation.z = -s*a; }
   const g = new THREE.Shape([new THREE.Vector2(-4,0),new THREE.Vector2(4,0),new THREE.Vector2(0,1.5)]); for(const z of [0,-8]) add(roof,new THREE.ExtrudeGeometry(g,{depth:.12,bevelEnabled:false}),wall,0,TOP,z-.06); box(roof,cream,.4,.7,.1,0,TOP+.72,.1); box(roof,cream,8,.1,7.8,0,TOP,-4); box(roof,cream,8.6,.14,1.5,0,TOP-.05,.7); }
+// the lane: every other house is a copy of this one (same lines, roof, balcony, railing), only the wall colour differs. Copied before the hall is added.
+const lane = grp(S); lane.visible = false;
+{ const spots = [[-36,0,0xe9c46a],[-24,0,0x7fa8c9],[-12,0,0x8fbf9a],[23,0,0xb9a3cf],[-36,1,0xd9d2c5],[-24,1,0xe39aa0],[-12,1,0xc9b458],[0,1,0x6fa8a0],[23,1,0xd8c3a0]];
+  for(const [x,far,col] of spots){ const g = grp(lane,x,0,far?16:0); if(far) g.rotation.y = Math.PI; const m = M(col);
+    for(const part of [home,roof]){ const k = part.clone(true); k.traverse(o=>{ if(o.material===wall) o.material = m; }); g.add(k); if(part===home) k.children[home.children.indexOf(bdoor)].visible = false; }
+    box(g,wood,.93,2.08,.06,0,F+1.04,.03);   // balcony door shut
+    box(g,pave,x===23?9:12,.12,7,0,-.045,-1); box(g,M(0x8f9a78),9,.1,6,0,-.05,-9); for(const px of [3.1,3.6]){ cyl(g,pot,.2,.32,px+.4,.16,.9); orb(g,green,.45,px+.4,.8,.9); } } }
 // upstairs hall: z 0..-5.5, landing and stairs behind it
 box(home,floorM,7.8,.12,7.8,0,F-.06,-4);
 const HZ = -5.5; wallX(home,inner,-3.9,3.9,F,TOP,HZ,.12,[[-1.9,1,F,F+2.1]]);
@@ -60,13 +67,13 @@ for(const [x,z] of [[3.1,.9],[3.6,1.3]]){ cyl(world,pot,.2,.32,x+.5,.16,z); orb(
 // ---------- people: every person owns one colour, never used twice
 function person(col,h){ const root = grp(S), m = M(col), b = grp(root); b.scale.setScalar(h/1.72); add(b,new THREE.CapsuleGeometry(.19,.34,6,14),m,0,1.15,0); const hd = grp(b,0,1.57,0); orb(hd,skin,.125,0,0,0).scale.y = 1.15; orb(hd,hair,.135,0,.04,-.03); orb(hd,skin,.025,0,-.01,.13);
   const arm = s => { const g = grp(b,s*.25,1.35,0); add(g,new THREE.CapsuleGeometry(.055,.24,4,10),m,0,-.15,0); add(g,new THREE.CapsuleGeometry(.045,.24,4,10),skin,0,-.43,0); return g; };
-  const A = [arm(-1),arm(1)]; for(const s of [-1,1]){ add(b,new THREE.CapsuleGeometry(.08,.62,4,10),m,s*.1,.46,0); add(b,new THREE.CapsuleGeometry(.07,.1,4,10),hair,s*.1,.09,.03); } return {root,A,h}; }
+  const A = [arm(-1),arm(1)]; const G = [-1,1].map(s=>{ const g = grp(b,s*.1,.86,0); add(g,new THREE.CapsuleGeometry(.08,.62,4,10),m,0,-.4,0); add(g,new THREE.CapsuleGeometry(.07,.1,4,10),hair,0,-.77,.03); return g; }); return {root,A,G,h}; }
 function baby(col){ const root = grp(S), m = M(col), b = grp(root,0,.2,0); const t = add(b,new THREE.CapsuleGeometry(.088,.2,6,14),m); t.rotation.x = Math.PI/2; const hd = grp(b,0,.11,.24); orb(hd,skin,.085,0,0,0); orb(hd,hair,.09,0,.022,-.018); orb(hd,skin,.018,0,-.01,.088); cyl(hd,hair,.012,.09,0,.13,0);
   const L = [[-.075,.13],[.075,.13],[-.07,-.13],[.07,-.13]].map(([x,z],i)=>{ const g = grp(b,x,-.02,z); add(g,new THREE.CapsuleGeometry(.03,.1,4,8),skin,0,-.08,0); return g; }); return {root,L,hd}; }
 const CAST = [['ज़ायन',0x2a6fd6,1.72],['माँ',0xe05a94,1.62],['बच्ची',0xe8761e,0],['पिता',0x1f9e8f,1.74],['Delivery boy',0xc02a22,1.72],['डॉक्टर',0xffffff,1.73],['जज',0x15151c,1.72]];
 const ROAD = [['1 चायवाला',0x8b5a2b,1.68],['2 सब्ज़ीवाली',0x5d8a2f,1.56],['3 बुज़ुर्ग',0x9a9aa2,1.62],['4 पड़ोसन',0x7a3fb0,1.58],['5 छात्र',0x35c2e8,1.7],['6 छात्रा',0xb9c2ff,1.6],['7 मज़दूर',0xd6c21a,1.7],['8 दुकानदार',0x7b1733,1.74],['9 Scooter वाला',0x1c4b2c,1.72],['10 चाची',0xf3e6bd,1.55]];
 const main = CAST.map(([n,col,h])=>h?person(col,h):baby(col)), roadP = ROAD.map(([n,col,h])=>person(col,h)), zayn = main[0], pari = main[2];
-const phone = box(zayn.root,black,.08,.16,.015,-.27,.72,.06), ball = orb(S,yellow,.1,0,0,0);
+const phone = box(zayn.A[0],black,.08,.16,.015,0,-.62,.05), ball = orb(S,yellow,.1,0,0,0);
 const dots = Array.from({length:26},()=>orb(S,red,.035,0,0,0));
 const PATH = [[.5,-2.7],[.25,-1.9],[.05,-1],[0,-.3],[0,.55],[0,1.05]];
 const along = k => { const u = clamp(k,0,.9999)*(PATH.length-1), i = Math.floor(u), f = u-i; return [lerp(PATH[i][0],PATH[i+1][0],f),lerp(PATH[i][1],PATH[i+1][1],f),Math.atan2(PATH[i+1][0]-PATH[i][0],PATH[i+1][1]-PATH[i][1])]; };
@@ -79,9 +86,10 @@ const pt = (x,y,z) => { v.set(x,y,z).project(c); return [(v.x+1)*W/2,(1-v.y)*H/2
 function measure(a,b,s,dx,dy,tick=10){ const p = pt(...a), q = pt(...b), an = Math.atan2(q[1]-p[1],q[0]-p[0])+Math.PI/2; ctx.strokeStyle = '#ffe23b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); for(const e of [p,q]){ ctx.moveTo(e[0]-Math.cos(an)*tick,e[1]-Math.sin(an)*tick); ctx.lineTo(e[0]+Math.cos(an)*tick,e[1]+Math.sin(an)*tick); } ctx.stroke(); text(s,(p[0]+q[0])/2+dx,(p[1]+q[1])/2+dy,24,'center','#ffe23b'); }
 const look = (fov,x,y,z,a,b,d) => { c.fov = fov; c.position.set(x,y,z); c.lookAt(a,b,d); c.updateProjectionMatrix(); c.updateMatrixWorld(); };
 const put = (p,x,y,z,f=0) => { p.root.visible = true; p.root.position.set(x,y,z); p.root.rotation.set(0,f,0); };
+const step = (p,ph,a=.45) => { const s = Math.sin(ph); p.G[0].rotation.x = -s*a; p.G[1].rotation.x = s*a; p.A[0].rotation.x = s*a*.7; p.A[1].rotation.x = -s*a*.7; };
 const crawl = t => pari.L.forEach((g,i)=>g.rotation.x = Math.sin(t*8+(i===0||i===3?0:Math.PI))*.5);
 export function renderAt(t){
-  [...main,...roadP].forEach(p=>p.root.visible = false); dots.forEach(d=>d.visible = false); ball.visible = false; home.visible = world.visible = roof.visible = true; S.background.set(0xbfd3e6); zayn.A.forEach(a=>a.rotation.set(0,0,0)); bars.forEach(b=>b.material = rail);
+  [...main,...roadP].forEach(p=>p.root.visible = false); dots.forEach(d=>d.visible = false); ball.visible = false; home.visible = world.visible = roof.visible = true; S.background.set(0xbfd3e6); lane.visible = t>=66; for(const p of [...main,...roadP]) if(p.A) [...p.A,...p.G].forEach(a=>a.rotation.set(0,0,0)); bars.forEach(b=>b.material = rail);
   let title = '', draw = () => {};
   if(t<20){ const a = -.6+Math.PI*2*ramp(t,.5,19.5); look(42,Math.sin(a)*19,lerp(5,7,ramp(t,2,8)),-3+Math.cos(a)*19,0,3.5,-3);
     const dg = (x,z) => Math.sin(a)*x+Math.cos(a)*z; title = 'घर बाहर से, चारों तरफ़';
@@ -96,6 +104,15 @@ export function renderAt(t){
     title = 'ग्रिल का गैप: 10 इंच, हर जगह बराबर'; draw = () => { measure([-GAP/2,F+.68,RZ],[GAP/2,F+.68,RZ],'10 इंच',0,-26); }; }
   else if(t<60){ look(34,-2.5,2.3,15.5,-.2,3.1,0); put(zayn,-.9,.02,2.3,.0); zayn.A[1].rotation.x = -2.9; zayn.A[0].rotation.x = -2.9; put(pari,0,F+.02,1.05,0); title = 'ऊँचाई: हाथ उठाकर भी बालकनी तक नहीं पहुँचता';
     draw = () => { measure([1.3,.02,1.5],[1.3,F,1.5],'करीब 11 फ़ीट',95,0); measure([-1.7,.02,2.3],[-1.7,1.72,2.3],'5 फ़ीट 8 इंच',-100,0); }; }
+  else if(t>=66){ const u = t-66, zx = u<9 ? -44 : lerp(-31,-8,lin(u,9,20));
+    roadP.forEach((p,i)=>{ const still = [0,1,3,7].includes(i), dir = i%2?1:-1, x = still ? [-30,-19,0,-17.8,0,0,0,-6.5][i] : ((-33+i*7+dir*u*1.1+40)%50+50)%50-40, z = still ? [10.4,5.2,0,5.2,0,0,0,10.6][i] : (dir>0?9.7:6.3);
+      put(p,x,0,z,still?(z>8?Math.PI:0):dir*Math.PI/2); if(!still) step(p,u*5+i); });
+    put(zayn,zx,0,8,Math.PI/2); step(zayn,u*5.4); zayn.A[0].rotation.x = -1.1;
+    if(u<9){ const k = ramp(u,0,9); look(46,lerp(-54,-34,k),lerp(20,15,k),lerp(24,21,k),lerp(-18,-8,k),1,4); title = 'पूरी गली: घर एक जैसे, सिर्फ़ रंग अलग'; }
+    else if(u<20){ look(48,zx-5.5,3.1,8.9,zx+9,2.5,6.2); title = u<14.7 ? 'ज़ायन की तरफ़ से: दो घर पीछे' : 'ज़ायन की तरफ़ से: एक घर पीछे'; }
+    else { zayn.root.visible = false; roadP.forEach(p=>p.root.visible = false); lane.children.forEach(g=>g.visible = g.rotation.y===0); look(40,lerp(-15,-9,ramp(u,20,26)),4.6,27,lerp(-15,-9,ramp(u,20,26)),3.5,0); title = 'सामने से: वही लाइनिंग, वही छत, सबमें बालकनी'; }
+    if(u<20) lane.children.forEach(g=>g.visible = true);
+    draw = () => { if(u<9||u>=20) pin('बच्ची का घर',0,TOP+2.6,0,24,'#ffe23b'); else if(u<18) pin('बच्ची का घर',0,F-.4,1.4,20,'#ffe23b'); }; }
   else { home.visible = roof.visible = world.visible = false; S.background.set(0xcfd4d8); look(30,0,1.6,13.4,0,1.55,0); main.forEach((p,i)=>put(p,(i-3)*1.5,2.05,0,i===2?.7:0)); roadP.forEach((p,i)=>put(p,(i-4.5)*1.12,-.45,0,0));
     title = 'हर इंसान का अपना रंग, कोई रंग दोबारा नहीं'; draw = () => { CAST.forEach(([n],i)=>pin(n,(i-3)*1.5,1.78,0,20)); ROAD.forEach(([n],i)=>pin(n,(i-4.5)*1.12,-.72,0,15)); }; }
   R.render(S,c); ctx.drawImage(R.domElement,0,0); draw(); text(title,28,52,28,'left');

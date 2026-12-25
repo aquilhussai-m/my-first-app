@@ -3,15 +3,15 @@
 const {chromium} = require('playwright');
 const {spawn, execFileSync} = require('child_process');
 const fs = require('fs'), path = require('path');
-const CAMS = process.env.CAMS === '1', HOUSE = process.env.HOUSE === '1', FILE = HOUSE ? 'house.mp4' : CAMS ? 'cameras.mp4' : 'draft.mp4';   // HOUSE=1 shows the house and the cast   // CAMS=1 shows where the camera stands
-const DURATION = HOUSE ? 66 : CAMS ? 29*2.1 : eval(fs.readFileSync(path.join(__dirname,'scene.js'),'utf8').match(/const EDIT = (\[[\s\S]*?\]\]);/)[1]).reduce((a,[p,q,v]) => a+(q-p)/v, 0);
+const CAMS = process.env.CAMS === '1', LANE = process.env.LANE === '1', HOUSE = LANE || process.env.HOUSE === '1', FILE = LANE ? 'lane.mp4' : HOUSE ? 'house.mp4' : CAMS ? 'cameras.mp4' : 'draft.mp4';   // HOUSE=1 shows the house and the cast   // CAMS=1 shows where the camera stands
+const DURATION = LANE ? 26 : HOUSE ? 66 : CAMS ? 29*2.1 : eval(fs.readFileSync(path.join(__dirname,'scene.js'),'utf8').match(/const EDIT = (\[[\s\S]*?\]\]);/)[1]).reduce((a,[p,q,v]) => a+(q-p)/v, 0);
 const FPS = 24, D = f => path.join(__dirname, f);
 const type = f => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.woff2') ? 'font/woff2' : 'text/html';
 async function open(browser){
   const page = await browser.newPage();
   page.on('pageerror', e => { console.error(e.message); process.exit(1); });
   await page.route('http://film/**', r => { const f = D(new URL(r.request().url()).pathname); r.fulfill({body:fs.readFileSync(f), contentType:type(f)}); });
-  await page.goto('http://film/'+(HOUSE?'house':'index')+'.html?render'+(CAMS?'&cams':''));
+  await page.goto('http://film/'+(HOUSE?'house':'index')+'.html?render'+(CAMS?'&cams':'')+(LANE?'&lane':''));
   await page.waitForFunction('window.ready');
   return async t => Buffer.from((await page.evaluate(t => { renderAt(t); return canvas.toDataURL('image/jpeg', .9); }, t)).split(',')[1], 'base64');
 }
