@@ -1,7 +1,12 @@
 // Previs draft, part 1, scenes 3-11 of the Zayn story. Units are metres. One flat colour per character.
 // The lane runs along x. Sana's house is at x=0, Zayn comes from x=-78 (main road). Houses are 10 m apart.
 import * as THREE from 'three';
-export const DURATION = 355;
+// Edit list: [from, to, speed] in story seconds. Trims the holds and sets the pace; the catch plays at real speed.
+const EDIT = [[0,10,1.4],[16,24,1.4],[30,42,1.5],[45,58.5,1.9],[61.5,70,1.5],[73.5,83,1.6],[84.3,93.5,1.7],[94.3,104.5,1.6],[105,121,1.7],[125.5,136.3,1.7],
+  [138.5,151.5,1.4],[163,173,1.6],[176,186,1.6],[191,200.5,1.6],[203.3,218,2],[220,227,1.4],[229,237,1.4],[241,251,1.5],[253,260.5,1.4],[263,273,1.6],
+  [275,283,1.3],[283,287,1.3],[289,294,1.3],[295.5,299,1.2],[300,307,1],[307.5,317,1.4],[319,334,1.5],[341,351,1.6]];
+export const DURATION = EDIT.reduce((a,[p,q,v])=>a+(q-p)/v,0);
+const story = t => { for(const [p,q,v] of EDIT){ const d = (q-p)/v; if(t<d) return p+t*v; t -= d; } return EDIT[EDIT.length-1][1]-.01; };
 const W = 1280, H = 720;
 const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
 renderer.setSize(W, H, false);
@@ -52,6 +57,22 @@ const zp = phoneOn(zayn), sp = phoneOn(sana);
 const parcel = box(S,C.box,.36,.26,.28,0,0,0);
 const basket = grp(S); box(basket,C.cloth,.5,.25,.35,0,0,0); box(basket,C.white,.42,.1,.3,0,.15,0);
 const extras = Array.from({length:16},(_,i)=>{ const p = person([C.extra,C.h3,C.h2][i%3],1.55+rnd()*.25); return {p,x:-82.5+rnd()*8,z:rnd()*60,v:(i%2?1:-1)*(.9+rnd()*.5)}; });
+// lane: walkers, people standing outside, a tea stall, scooters, and those who run up after the catch
+const lane = Array.from({length:16},(_,i)=>({p:person([C.extra,C.h3,C.cloth,C.h2,C.bar][i%5],1.55+rnd()*.25), x:-68+i*6.1, z:(i%2?1:-1)*(1.75+rnd()*.7), v:(i%4<2?1:-1)*(.8+rnd()*.35), i}));
+const idle = [[-35.6,2.5,-2.6],[-34.2,1.5,2.9],[-25.2,-2.7,1.2],[-24.2,-2.7,-1.2],[-17,-2.8,.3],[-46,-2.6,.4],[13,-2.6,.2],[-54,2.6,3.1]].map(([x,z,f],i)=>({p:person([C.h3,C.cloth,C.extra,C.bar][i%4],1.6+rnd()*.2),x,z,f}));
+const crowd = [[-.5,-1.1],[-.7,-2.7],[.3,-3.9],[2.3,-3.8],[-.1,.3],[3.2,-2.9],[1.4,1.2]].map(([x,z],i)=>({p:person([C.extra,C.cloth,C.h3,C.bar][i%4],1.6+rnd()*.2),x,z,from:i%2?12+i:-13-i,d:i*.55}));
+const cart = grp(S,-34.4,0,2.55); box(cart,C.wood,1.8,.9,.8,0,.45,0); box(cart,C.boy,2.2,.07,1.3,0,2.15,0); for(const x of [-.95,.95]) box(cart,C.wood,.05,2.15,.05,x,1.07,.35);
+for(const [x,z] of [[-29.5,-2.75],[-13.6,-2.75],[-58,2.6]]){ const g = grp(S,x,0,z); box(g,C.sana,.9,.35,.3,0,.6,0); box(g,C.phone,.5,.12,.28,-.2,.85,0); box(g,C.sana,.08,.6,.35,.55,.75,0); for(const w of [-.5,.55]) add(g,new THREE.CylinderGeometry(.25,.25,.1,16),C.phone,w,.25,0).rotation.x = Math.PI/2; }
+function people(time){
+  const on = (time>=105&&time<125)||time>=220;
+  lane.forEach(e=>{ stand(e.p); let x, v = e.v;
+    if(time<240) x = ((e.x+v*(time-105)+68)%98+98)%98-68;
+    else { v = e.i%2?1:-1; x = v>0 ? 11+e.i*2.2+(time-240)*.55 : -18-e.i*2.4-(time-240)*.55; }   // nobody is near enough to help
+    at(e.p,x,0,e.z,v>0?E:Wt); walk(e.p,time*5.2+e.i,.4); e.p.root.visible = on; });
+  idle.forEach(e=>{ stand(e.p); at(e.p,e.x,0,e.z,e.f); e.p.R.sh.rotation.x = -.5-Math.max(0,Math.sin(time*1.3+e.x))*.6; e.p.R.el.rotation.x = -1; e.p.head.rotation.y = Math.sin(time*.7+e.x)*.3; e.p.root.visible = on; });
+  crowd.forEach(e=>{ const k = lin(time,318+e.d,322.5+e.d), x = lerp(e.from,e.x,k); stand(e.p); at(e.p,x,0,lerp(-.4,e.z,k),k<1?(e.from>0?Wt:E):Math.atan2(1.2-e.x,-2-e.z)); if(k<1) walk(e.p,time*10+e.d,.8); else e.p.head.rotation.x = .4; e.p.root.visible = time>=318; });
+}
+function clearLens(){ for(const e of [...lane,...idle,...crowd]) if(Math.hypot(e.p.root.position.x-c.position.x,e.p.root.position.z-c.position.z)<(c.position.y>4?0:1.7)) e.p.root.visible = false; }
 const passer = person(C.h3,1.75);
 
 // Baby, about 70 cm tall. pose 0 = sitting, 1 = crawling
@@ -185,17 +206,17 @@ const shots = [
 function reset(){ for(const p of [zayn,sana,boy,passer]) p.root.visible = false; pari.root.visible = ball.visible = parcel.visible = basket.visible = slipper.visible = slipper2.visible = false; zp.visible = sp.visible = true; fdoor.rotation.y = 0; toys.forEach(q=>q.m.position.set(q.x,.08,q.z)); }
 
 const scenes = [[0,45,'3','बड़ी सड़क'],[45,105,'4','घर का hall, शरारत'],[105,125,'5','ज़ायन गली में मुड़ता है'],[125,175,'6','घंटी और delivery boy'],[175,220,'7','खुले गेट से बालकनी'],[220,240,'8','दो घर पीछे'],[240,275,'9','ग्रिल का गैप'],[275,295,'10','एक घर पीछे'],[295,355,'11','बचाव']];
-const lines = [[34.5,39,'राहगीर: भाई, सामने देखकर चलो!'],[99.5,104.5,'सना: परी! फिर सब फैला दिया? शैतान कहीं की!'],[125.5,128.5,'🔔 घंटी बजती है'],[129,132.5,'सना: परी, यहीं बैठना। मम्मा अभी आई।'],[139,144.5,'Delivery boy: Madam, parcel है। OTP बता दीजिए।'],[146,151,'सना: एक मिनट, phone में देखती हूँ...'],[164,169,'सना: message आया नहीं अभी।'],
+const lines = [[34.5,39,'राहगीर: भाई, सामने देखकर चलो!'],[99.5,104.5,'सना: परी! फिर सब फैला दिया? शैतान कहीं की!'],[125.5,128.5,'🔔 घंटी बजती है'],[129,135.5,'सना: परी, यहीं बैठना। मम्मा अभी आई।'],[139,144.5,'Delivery boy: Madam, parcel है। OTP बता दीजिए।'],[146,151,'सना: एक मिनट, phone में देखती हूँ...'],[164,169,'सना: message आया नहीं अभी।'],
   [254,260.5,'सना: चार... सात... दो...'],[307.5,313,'(परी ज़ोर से रोती है)'],[320,326,'ज़ायन: कुछ नहीं हुआ... कुछ नहीं हुआ...'],[329,334,'ज़ायन: मैंने पकड़ लिया।']];
 function text(s,x,y,size,align,pad){ ctx.font = `700 ${size}px Dev, sans-serif`; ctx.textAlign = align; const w = ctx.measureText(s).width, l = align==='center'?x-w/2:x; ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(l-pad,y-size*1.05,w+pad*2,size*1.5); ctx.fillStyle = '#fff'; ctx.fillText(s,x,y); }
 const tag = new THREE.Vector3();
 function marker(){ tag.set(1.2,7.4,-4).project(c); if(tag.z>1||Math.abs(tag.x)>.95) return; const x = (tag.x+1)*W/2, y = Math.max(110,(1-tag.y)*H/2);
   text('सना का घर',x,y-22,22,'center',8); ctx.fillStyle = '#ffd21f'; ctx.beginPath(); ctx.moveTo(x-10,y-8); ctx.lineTo(x+10,y-8); ctx.lineTo(x,y+8); ctx.fill(); }
-export function renderAt(time){ T = time; reset();
+export function renderAt(out){ const time = story(out); T = time; reset(); people(time);
   const s = shots.find(q=>time<q[1]) || shots[shots.length-1];
   extras.forEach(e=>{ stand(e.p); e.p.root.visible = time<125; const z = ((e.z+e.v*time)%60+60)%60-12; at(e.p,Math.abs(e.x+79.5)<.9?e.x+1.8:e.x,0,z,e.v>0?So:N); e.p.root.visible = time<125 && !(time>=27&&time<45&&e.p.root.position.x<-77.4&&e.p.root.position.x>-81&&z<24&&z>-12&&Math.abs(z-(22-(time-27)*1.05))<9); walk(e.p,time*5.4+e.x*9,.4); });
   reel.setHSL((Math.floor(time/1.6)*.37)%1,.75,.6); screen.color.copy(reel);
-  s[2](time-s[0]); renderer.render(S,c); ctx.drawImage(renderer.domElement,0,0);
+  s[2](time-s[0]); clearLens(); renderer.render(S,c); ctx.drawImage(renderer.domElement,0,0);
   const sc = scenes.find(q=>time<q[1]) || scenes[scenes.length-1]; text(`Scene ${sc[2]}: ${sc[3]}`,28,48,24,'left',12);
   if((time>=109&&time<125)||(time>=229&&time<240)||(time>=275&&time<283)) marker(); const l = lines.find(q=>time>=q[0]&&time<q[1]); if(l) text(l[2],W/2,H-46,32,'center',18);
 }

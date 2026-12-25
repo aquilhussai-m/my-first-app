@@ -3,6 +3,7 @@
 const {chromium} = require('playwright');
 const {spawn, execFileSync} = require('child_process');
 const fs = require('fs'), path = require('path');
+const DURATION = eval(fs.readFileSync(path.join(__dirname,'scene.js'),'utf8').match(/const EDIT = (\[[\s\S]*?\]\]);/)[1]).reduce((a,[p,q,v]) => a+(q-p)/v, 0);
 const FPS = 24, D = f => path.join(__dirname, f);
 const type = f => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.woff2') ? 'font/woff2' : 'text/html';
 async function open(browser){
@@ -24,11 +25,11 @@ async function part(browser, i, a, b){
 (async () => {
   const browser = await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   if (process.argv[2] === 'stills') {
-    fs.mkdirSync(D('frames'), {recursive:true});
+    const out = process.env.OUT || D('frames'); fs.mkdirSync(out, {recursive:true});
     const frame = await open(browser);
-    for (const t of process.argv[3].split(',')) fs.writeFileSync(D(`frames/t${t.padStart(5,'0')}.jpg`), await frame(+t));
+    for (const t of process.argv[3].split(',')) fs.writeFileSync(path.join(out,`t${t.padStart(5,'0')}.jpg`), await frame(+t));
   } else {
-    const N = 355*FPS, P = 4, cut = i => Math.round(N*i/P);
+    const N = Math.round(DURATION*FPS), P = 4, cut = i => Math.round(N*i/P);
     await Promise.all([0,1,2,3].map(i => part(browser, i, cut(i), cut(i+1))));
     fs.writeFileSync(D('frames.txt'), [0,1,2,3].map(i => `file 'seg${i}.mp4'`).join('\n'));
     execFileSync('ffmpeg', ['-y','-loglevel','error','-f','concat','-i',D('frames.txt'),'-c','copy','-movflags','+faststart',D('draft.mp4')]);
