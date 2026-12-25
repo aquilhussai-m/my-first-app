@@ -1,8 +1,8 @@
-# Gorilla film: 3D draft
+# Dinosaur film: 3D draft
 
 30 सेकंड, 8 shots, सादे आकार। सिर्फ़ camera, movement और timing तय करने के लिए।
 
-रंग: विशाल gorilla नारंगी, tower लाल, बच्चा नीला, शहर slate (grey), नाव पीली।
+रंग: विशाल डायनासोर नारंगी, tower लाल, बच्चा नीला, शहर slate (grey), नाव पीली।
 
     npm install
     node render.js                 # draft.mp4 (Playwright और FFmpeg चाहिए)
