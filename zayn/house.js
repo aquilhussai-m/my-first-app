@@ -80,7 +80,7 @@ const along = k => { const u = clamp(k,0,.9999)*(PATH.length-1), i = Math.floor(
 
 // ---------- drawing
 const v = new THREE.Vector3();
-let quiet = false;
+let quiet = false, hook = null;
 function text(s,x,y,size,align='center',col='#fff'){ if(quiet) return; ctx.font = `700 ${size}px Arial, Dev`; ctx.textAlign = align; const w = ctx.measureText(s).width, x0 = align==='center'?x-w/2:x; ctx.fillStyle = 'rgba(0,0,0,.66)'; ctx.fillRect(x0-10,y-size,w+20,size*1.42); ctx.fillStyle = col; ctx.fillText(s,x,y); }
 const pin = (s,x,y,z,size=22,col) => { v.set(x,y,z).project(c); if(v.z<1&&Math.abs(v.x)<.93&&Math.abs(v.y)<.93) text(s,(v.x+1)*W/2,(1-v.y)*H/2,size,'center',col); };
 const pt = (x,y,z) => { v.set(x,y,z).project(c); return [(v.x+1)*W/2,(1-v.y)*H/2]; };
@@ -229,8 +229,9 @@ export function renderOpen(t){
     const dot = (x,z,col,r=5) => { const [p,q] = P(x,z); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p,q,r,0,7); ctx.fill(); };
     dot(zx,zz,'#1f5fd0'); if(scoot.visible) dot(sx,sz,'#d02a22'); dot(cam[0],cam[2],'#111',8); dot(cam[0],cam[2],'#ffbf00',4); ctx.restore();
     ctx.strokeStyle = '#222'; ctx.lineWidth = 3; ctx.strokeRect(ox,oy,W,H); text('पीला: camera  नीला: ज़ायन  लाल: delivery boy',ox+W,oy-10,15,'right'); }
+  if(hook) hook();
   openG.visible = screen.visible = false; bdoor.rotation.y = 1.75;
 }
 
 export const kit = {S,R,c,ctx,M,box,orb,cyl,grp,add,put,step,crawl,look,pt,lerp,ramp,lin,clamp,main,roadP,home,roof,world,lane,openG,bdoor,gdoor,gate,ball,dots,bars,rail,scoot,rider,parcel,hole,leaf,screen,phone,ride,RIDE,carried,
-  wood,cream,black,white,road,pave,green,dark,skin,F,TOP,RZ,hush:q=>{ quiet = q; }};
+  wood,cream,black,white,road,pave,green,dark,skin,F,TOP,RZ,hush:q=>{ quiet = q; },after:f=>{ hook = f; }};
