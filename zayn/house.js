@@ -117,3 +117,33 @@ export function renderAt(t){
     title = 'हर इंसान का अपना रंग, कोई रंग दोबारा नहीं'; draw = () => { CAST.forEach(([n],i)=>pin(n,(i-3)*1.5,1.78,0,20)); ROAD.forEach(([n],i)=>pin(n,(i-4.5)*1.12,-.72,0,15)); }; }
   R.render(S,c); ctx.drawImage(R.domElement,0,0); draw(); text(title,28,52,28,'left');
 }
+
+// ---------- opening: a drone comes down from high on one side to Zayn; the delivery boy overtakes him on a scooter
+export const OPEN = 11;
+const openG = grp(S); openG.visible = false;
+box(openG,M(0x8f9a78),260,.1,200,-20,-.16,8);
+box(openG,road,32,.1,6,-42,-.055,8); box(openG,road,9,.1,110,-55,-.05,8);                         // lane to the main road, main road
+for(let i=0;i<16;i++){ const s = i%2?1:-1, z = -34+Math.floor(i/2)*11; if(Math.abs(z-8)<6) continue; const g = grp(openG,-55+s*8.5,0,z);
+  box(g,M([0xd9d2c5,0xc9b458,0x7fa8c9,0xe39aa0,0x8fbf9a][i%5]),4.5,3.4,7,0,1.7,0); box(g,M([0xb0468e,0x2f7f9f,0xd07a2a,0x3c7a4a][i%4]),1.6,.12,6.4,-s*2.9,2.4,0); box(g,wood,1.2,.8,4,-s*3,.4,0); for(let k=0;k<5;k++) orb(g,M([0xd62c2c,0x7bb32e,0xf0a020][k%3]),.2,-s*3,.95,-1.4+k*.7); }
+for(let i=0;i<60;i++){ const x = -100+(i*37)%160, z = i%2 ? -18-(i*13)%40 : 34+(i*17)%35; if(x>-68&&x<-42) continue; cyl(openG,wood,.18,1.6,x,.8,z); orb(openG,green,1.2+(i%3)*.3,x,2.4,z); }
+const scoot = grp(openG), rider = person(0xc02a22,1.72); scoot.add(rider.root); rider.root.position.set(0,-.08,-.18);
+rider.G.forEach(g=>g.rotation.x = -1.35); rider.A.forEach(a=>a.rotation.x = -1.15);
+const sm = M(0x2b2f36); for(const z of [-.62,.68]){ const w = cyl(scoot,black,.26,.13,0,.26,z); w.rotation.z = Math.PI/2; }
+box(scoot,sm,.36,.34,.8,0,.52,-.28); box(scoot,black,.3,.08,.62,0,.73,-.2); box(scoot,sm,.3,.07,.55,0,.3,.28); const front = box(scoot,sm,.3,.85,.14,0,.7,.6); front.rotation.x = -.22; box(scoot,black,.62,.05,.06,0,1.13,.52);
+box(scoot,M(0xb98a52),.5,.46,.46,0,1.02,-.78);
+export function renderOpen(t){
+  renderAt(0);                                                   // resets everything, then this view is set up
+  [...main,...roadP].forEach(p=>p.root.visible = false); openG.visible = lane.visible = home.visible = world.visible = roof.visible = true; lane.children.forEach(g=>g.visible = true); bdoor.rotation.y = 0;
+  const zx = -40+t*1.2, sx = zx-16+(t-4)*6, k = ramp(t,0,4.2);
+  put(zayn,zx,0,7.2,Math.PI/2); step(zayn,t*5.4); zayn.A[0].rotation.x = -1.1;
+  scoot.visible = t>3.6; scoot.position.set(sx,0,9.3); scoot.rotation.y = Math.PI/2;
+  const spots = [[-52,3],[-57.5,-4],[-52.5,17],[-57,22],[-51,-12],[-58,12],[-21,10.4],[-19.8,5.4],[-6,10.2],[-48,5.4]];
+  roadP.forEach((p,i)=>{ const [x,z] = spots[i], walks = i%2===0, main2 = x<-49; put(p, x+(walks&&!main2?-t*.7:0), 0, z+(walks&&main2?t*.8:0), walks?(main2?0:-Math.PI/2):(z>8?Math.PI:0)); if(walks) step(p,t*5+i); });
+  const follow = ramp(t,7.2,10.8);                               // after the scooter passes, the camera turns after it
+  look(lerp(52,46,k), lerp(-88,zx-7.5,k), lerp(46,3.6,k), lerp(52,12.6,k), lerp(lerp(-30,zx+3,k),sx+2,follow), lerp(0,1.3,k), lerp(6,8.2,k));
+  R.render(S,c); ctx.drawImage(R.domElement,0,0);
+  if(t<2.5){ pin('बाज़ार',-55,6,-2,26); pin('गली',-24,1,8,26); pin('बच्ची का घर',0,TOP+2.6,0,24,'#ffe23b'); }
+  else { pin('ज़ायन',zx,2.35,7.2,22); if(t>4.6&&sx>zx-9) pin('Delivery boy',sx,2.3,9.3,22); if(t>7.5) pin('बच्ची का घर',0,TOP+2,0,22,'#ffe23b'); }
+  text(t<4.2?'Drone shot: ऊपर से ज़ायन तक':'पीछे से scooter पर delivery boy',28,52,28,'left');
+  openG.visible = false; bdoor.rotation.y = 1.75;
+}
