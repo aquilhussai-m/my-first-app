@@ -119,7 +119,7 @@ export function renderAt(t){
 }
 
 // ---------- opening: drone down to Zayn on the main road, delivery scooter passes him, parks in the side gap by the baby's house
-export const OPEN = 23;
+export const OPEN = 30;
 const openG = grp(S); openG.visible = false;
 box(openG,M(0x8f9a78),260,.1,200,-20,-.16,8);
 box(openG,road,32,.1,6,-42,-.055,8); box(openG,road,9,.1,110,-55,-.05,8);                         // lane to the main road, main road
@@ -145,36 +145,46 @@ box(scoot,sm,.36,.34,.8,0,.52,-.28); box(scoot,black,.3,.08,.62,0,.73,-.2); box(
 const parcel = box(scoot,M(0xb98a52),.5,.46,.46,0,1.02,-.78);
 const track = pts => s => { let i = 0, d = s; for(;i<pts.length-2;i++){ const l = Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]); if(d<=l) break; d -= l; }
   const [ax,az] = pts[i], [bx,bz] = pts[i+1], l = Math.hypot(bx-ax,bz-az); return [ax+(bx-ax)*d/l, az+(bz-az)*d/l, Math.atan2(bx-ax,bz-az)]; };
-const ride = track([[-53,31],[-53,9.3],[-6,9.3],[-6,-.6]]), RIDE = 78.6;                              // the blue line on the user's map
-const walk = track([[-55.6,45],[-55.6,7.2],[-12,7.2]]);                                            // the black line
+const round = (pts,r) => { const out = [pts[0]]; for(let i=1;i<pts.length-1;i++){ const b = pts[i], near = p => { const dx = p[0]-b[0], dz = p[1]-b[1], l = Math.hypot(dx,dz), k = Math.min(r,l/2)/l; return [b[0]+dx*k, b[1]+dz*k]; };
+  const a = near(pts[i-1]), c = near(pts[i+1]); for(let j=0;j<=16;j++){ const u = j/16; out.push([0,1].map(q=>(1-u)*(1-u)*a[q]+2*u*(1-u)*b[q]+u*u*c[q])); } } out.push(pts.at(-1)); return out; };     // bends instead of sharp corners
+const len = pts => pts.slice(1).reduce((n,p,i)=>n+Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]),0);
+const ridePts = round([[-53,31],[-53,9.3],[-6,9.3],[-6,-.6]],6), walkPts = round([[-55.6,45],[-55.6,7.2],[-12,7.2]],4);
+const ride = track(ridePts), RIDE = len(ridePts);                              // the blue line on the user's map
+const walk = track(walkPts);                                            // the black line
+// scooter distance over time: pulls away, slows for both turns, eases to a stop
+const CORNERS = [len([[0,0],[0,21.7]]), 0]; CORNERS[1] = RIDE-9.9;
+const table = [0]; { let d = 0, v = 4; for(let i=0;d<RIDE && i<2000;i++){ const t = 3.5+i/48; let want = t<5.5 ? 4 : Math.min(8, Math.sqrt(2*1.8*(RIDE-d))+.35, ...CORNERS.map(c=>Math.sqrt(12+2*2.5*Math.max(0,Math.abs(d-c)-4)))); v += Math.max(-6/48,Math.min(3/48,want-v)); d = Math.min(RIDE,d+v/48); table.push(d); } }
+const T = 3.5+(table.length-1)/48, sAt = t => { const i = Math.max(0,(t-3.5)*48), j = Math.floor(i); return j>=table.length-1 ? RIDE : lerp(table[j],table[j+1],i-j); };   // T: scooter is parked
+const carried = box(grp(openG),M(0xb98a52),.5,.42,.42,0,0,0).parent;
 const avg = s => { let x = 0, z = 0; for(let k=-3;k<=3;k++){ const p = ride(s+k*1.2); x += p[0]/7; z += p[1]/7; } return [x,z]; };
 export function renderOpen(t){
   renderAt(0); paint();                                                      // resets everything, then this view is set up
   [...main,...roadP].forEach(p=>p.root.visible = false); openG.visible = lane.visible = home.visible = world.visible = roof.visible = true; lane.children.forEach(g=>g.visible = true); bdoor.rotation.y = 0;
-  const s = t<3.5 ? 0 : t<5.5 ? (t-3.5)*4 : Math.min(RIDE, 8+(t-5.5)*8), [sx,sz,sf] = ride(s), parked = s>=RIDE;
-  const wd = t<16 ? 19.8+t*1.3 : t<18.8 ? 34.5+(t-16)*2.2 : 71+(t-18.8)*1.6, [zx,zz,zf] = walk(wd);   // cuts at 16 and 18.8 skip ahead
+  const s = sAt(t), [sx,sz,sf] = ride(s), parked = t>=T+.7, Z = T+6.4;           // Z: the delivery boy is behind the house, Zayn's shots start
+  const wd = t<Z ? Math.min(30,19.8+t*1.3) : t<Z+3.4 ? 31+(t-Z)*2.3 : 70+(t-Z-3.4)*1.7, [zx,zz,zf] = walk(wd);   // two cuts skip ahead
   put(zayn,zx,0,zz,zf); step(zayn,t*5.4); zayn.A[0].rotation.x = -1.1;
   scoot.position.set(sx,0,sz); scoot.rotation.y = sf; rider.root.visible = !parked; parcel.visible = !parked;
-  const boy = main[4]; if(parked) put(boy,-6.9,0,-.4,0);
+  const boy = main[4], bw = track(round([[-6.9,-.6],[-6.9,-9.6],[-1,-9.6]],1.5)), bd = Math.max(0,t-T-1.3)*2.1, [bx0,bz0,bf] = bw(bd), here = parked && t<Z-.2;
+  carried.visible = here; if(here){ put(boy,bx0,0,bz0,bd?bf:0); if(bd) step(boy,t*7); boy.A.forEach(a=>a.rotation.x = -1); carried.position.set(bx0+Math.sin(bd?bf:0)*.4, 1.05, bz0+Math.cos(bd?bf:0)*.4); carried.rotation.y = bd?bf:0; }
   const spots = [[-51.2,-20],[-58.8,-4],[-58.8,2],[-58.8,26],[-51.2,-12],[-58.8,13],[-21,10.9],[-19.8,5.2],[-30,10.9],[-48,5.2]];
   roadP.forEach((p,i)=>{ const [x,z] = spots[i], walks = i%2===0, main2 = x<-49; put(p, x+(walks&&!main2?-t*.5:0), 0, z+(walks&&main2?t*.6:0), walks?(main2?0:-Math.PI/2):(z>8?Math.PI:0)); if(walks) step(p,t*5+i); });
   let cam, at, fov = 52, title;
-  if(t<16){
-    const k = ramp(t,0,4.2), f = ramp(t,5.8,7.8), e = ramp(t,12.6,15), [bx,bz] = avg(s-10), [ax,az] = avg(s+3);
+  if(t<Z){
+    const k = ramp(t,0,4.2), f = ramp(t,5.8,7.8), e = ramp(t,T-2.8,T+.2), [bx,bz] = avg(s-10), [ax,az] = avg(s+3);
     const mix = (a,b,c,d) => lerp(lerp(lerp(a,b,k),c,f),d,e);
     fov = mix(52,54,52,44);
     cam = [mix(-98,-54.4,bx,-7.2), mix(50,5.2,5.2,6.5), mix(62,zz+10,bz,14)];
     at = [mix(-28,-54.4,ax,-6), mix(0,1.3,1,1), mix(2,zz-6,az,-1.5)];
-    title = t<3.5 ? 'Drone shot: ऊपर से ज़ायन तक' : t<7 ? 'Delivery boy ज़ायन को पार करता है' : t<13.5 ? 'Scooter गली में, बच्ची के घर की तरफ़' : 'Scooter: दो घरों के बीच खड़ा';
+    title = t<3.5 ? 'Drone shot: ऊपर से ज़ायन तक' : t<7 ? 'Delivery boy ज़ायन को पार करता है' : t<T-1 ? 'Scooter गली में, बच्ची के घर की तरफ़' : t<T+1.3 ? 'Scooter: दो घरों के बीच खड़ा' : 'Delivery boy parcel लेकर घर के पीछे जाता है';
   } else {
-    const turn = t<18.8; cam = turn ? [-58.5,5.5,17] : [zx-6,3.3,8.6]; at = turn ? [-50,1.2,6.5] : [zx+9,2.4,5]; fov = turn?52:48;
+    const turn = t<Z+3.4; cam = turn ? [-58.5,5.5,17] : [zx-6,3.3,8.6]; at = turn ? [-50,1.2,6.5] : [zx+9,2.4,5]; fov = turn?52:48;
     title = turn ? 'ज़ायन पतली गली में मुड़ता है' : 'बच्ची का घर: बस एक घर आगे';
   }
   look(fov,...cam,...at); R.render(S,c); ctx.drawImage(R.domElement,0,0);
   if(t<2.6){ pin('बड़ी सड़क',-55,5,-8,24); pin('पतली गली',-30,1,8,24); pin('बच्ची का घर',0,TOP+2.6,0,24,'#ffe23b'); }
   else if(t<7){ pin('ज़ायन',zx,2.35,zz,22); if(t>4.4) pin('Delivery boy',sx,2.3,sz,22); }
-  else if(t<16){ pin(parked?'Scooter':'Delivery boy',sx,2.3,sz,22); if(t>11) pin('बच्ची का घर',0,TOP+1.5,0,22,'#ffe23b'); }
-  else { pin('ज़ायन',zx,2.35,zz,22); if(t>=18.8) pin('बच्ची का घर',0,TOP+1.2,0,22,'#ffe23b'); }
+  else if(t<Z){ if(here) pin('Delivery boy',bx0,2.3,bz0,22); else if(t<T+1) pin('Delivery boy',sx,2.3,sz,22); if(t>11) pin('बच्ची का घर',0,TOP+1.5,0,22,'#ffe23b'); }
+  else { pin('ज़ायन',zx,2.35,zz,22); if(t>=Z+3.4) pin('बच्ची का घर',0,TOP+1.2,0,22,'#ffe23b'); }
   text(title,28,52,28,'left');
-  openG.visible = false; bdoor.rotation.y = 1.75;
+  openG.visible = carried.visible = false; bdoor.rotation.y = 1.75;
 }
