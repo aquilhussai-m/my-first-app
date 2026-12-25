@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>draft</title>
+<style>body{margin:0;background:#000}canvas{width:100vw;max-width:177.8vh;display:block;margin:auto}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import {renderAt,canvas,DURATION} from './scene.js';
+document.body.appendChild(canvas);
+window.renderAt=renderAt; window.canvas=canvas; window.ready=true;
+if(!location.search.includes('render')){const s=performance.now();(function loop(n){renderAt(((n-s)/1000)%DURATION);requestAnimationFrame(loop)})(s)}
+</script>
