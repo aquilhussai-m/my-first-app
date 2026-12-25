@@ -80,7 +80,8 @@ const along = k => { const u = clamp(k,0,.9999)*(PATH.length-1), i = Math.floor(
 
 // ---------- drawing
 const v = new THREE.Vector3();
-function text(s,x,y,size,align='center',col='#fff'){ ctx.font = `700 ${size}px Arial, Dev`; ctx.textAlign = align; const w = ctx.measureText(s).width, x0 = align==='center'?x-w/2:x; ctx.fillStyle = 'rgba(0,0,0,.66)'; ctx.fillRect(x0-10,y-size,w+20,size*1.42); ctx.fillStyle = col; ctx.fillText(s,x,y); }
+let quiet = false;
+function text(s,x,y,size,align='center',col='#fff'){ if(quiet) return; ctx.font = `700 ${size}px Arial, Dev`; ctx.textAlign = align; const w = ctx.measureText(s).width, x0 = align==='center'?x-w/2:x; ctx.fillStyle = 'rgba(0,0,0,.66)'; ctx.fillRect(x0-10,y-size,w+20,size*1.42); ctx.fillStyle = col; ctx.fillText(s,x,y); }
 const pin = (s,x,y,z,size=22,col) => { v.set(x,y,z).project(c); if(v.z<1&&Math.abs(v.x)<.93&&Math.abs(v.y)<.93) text(s,(v.x+1)*W/2,(1-v.y)*H/2,size,'center',col); };
 const pt = (x,y,z) => { v.set(x,y,z).project(c); return [(v.x+1)*W/2,(1-v.y)*H/2]; };
 function measure(a,b,s,dx,dy,tick=10){ const p = pt(...a), q = pt(...b), an = Math.atan2(q[1]-p[1],q[0]-p[0])+Math.PI/2; ctx.strokeStyle = '#ffe23b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); for(const e of [p,q]){ ctx.moveTo(e[0]-Math.cos(an)*tick,e[1]-Math.sin(an)*tick); ctx.lineTo(e[0]+Math.cos(an)*tick,e[1]+Math.sin(an)*tick); } ctx.stroke(); text(s,(p[0]+q[0])/2+dx,(p[1]+q[1])/2+dy,24,'center','#ffe23b'); }
@@ -164,6 +165,7 @@ const screen = add(zayn.A[0],new THREE.BoxGeometry(.074,.145,.004),new THREE.Mes
 const stall = (x,z,top,goods) => { const g = grp(openG,x,0,z); box(g,wood,.9,.75,1.5,0,.38,0); box(g,M(top),1,.06,1.6,0,.79,0); for(let k=0;k<6;k++) orb(g,M(goods[k%goods.length]),.11,(k%2)*.3-.15,.93,-.5+k*.2); };
 stall(-59.6,31,0x8a2b1d,[0xf2f2f2]); stall(-59.6,23,0x3c7a4a,[0x7bb32e,0xd62c2c,0xf0a020]);
 const sack = box(openG,M(0x9a7b4f),.5,.45,.75,0,0,0), broom = box(openG,M(0xb98a52),.05,1.3,.05,0,0,0), stick = box(openG,wood,.05,.95,.05,0,0,0), can = box(openG,M(0x2f7f9f),.22,.24,.3,0,0,0);
+[sack,broom,stick,can].forEach(o=>o.position.y = -50);   // placed by renderOpen; out of sight until then
 const SHOTS = [
   [0,'Drone: ऊपर से नीचे ज़ायन के पीछे','ज़ायन बड़ी सड़क पर mobile देखता आ रहा है'],
   [6,'सामने से, camera पीछे हटता जाता है','ज़ायन का चेहरा और हाथ में mobile'],
@@ -229,3 +231,6 @@ export function renderOpen(t){
     ctx.strokeStyle = '#222'; ctx.lineWidth = 3; ctx.strokeRect(ox,oy,W,H); text('पीला: camera  नीला: ज़ायन  लाल: delivery boy',ox+W,oy-10,15,'right'); }
   openG.visible = screen.visible = false; bdoor.rotation.y = 1.75;
 }
+
+export const kit = {S,R,c,ctx,M,box,orb,cyl,grp,add,put,step,crawl,look,pt,lerp,ramp,lin,clamp,main,roadP,home,roof,world,lane,openG,bdoor,gdoor,gate,ball,dots,bars,rail,scoot,rider,parcel,hole,leaf,screen,phone,ride,RIDE,carried,
+  wood,cream,black,white,road,pave,green,dark,skin,F,TOP,RZ,hush:q=>{ quiet = q; }};
