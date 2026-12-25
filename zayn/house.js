@@ -62,7 +62,7 @@ box(home,sofa,.85,.42,2.3,-3.35,F+.21,-2.75); box(home,sofa,.22,.85,2.3,-3.7,F+.
 box(home,mat,2.5,.03,2,.5,F+.02,-2.9); const toy = grp(home,1.3,F,-3.5); box(toy,red,.5,.28,.36,0,.17,0); for(const [x,z,m] of [[.2,-2.5,white],[.95,-2.3,green],[-.2,-3.4,red],[1.4,-2.7,white]]) box(home,m,.11,.11,.11,x,F+.09,z);
 for(const [y,z] of [[1.6,-1.5],[1.6,-4.1]]) box(home,white,.03,.4,.32,3.85,F+y,z);
 // garden
-for(const [x,z] of [[3.1,.9],[3.6,1.3]]){ cyl(world,pot,.2,.32,x+.5,.16,z); orb(world,green,.5,x+.5,.85,z); } box(world,wall,.2,1.1,3.6,-5.2,.55,1.9); box(world,cream,.3,.12,3.7,-5.2,1.13,1.9); orb(world,M(0xb0468e),.55,-5.2,1.4,1.2);
+for(const [x,z] of [[3.1,.9],[3.6,1.3]]){ cyl(world,pot,.2,.32,x+.5,.16,z); orb(world,green,.5,x+.5,.85,z); }
 
 // ---------- people: every person owns one colour, never used twice
 function person(col,h){ const root = grp(S), m = M(col), b = grp(root); b.scale.setScalar(h/1.72); add(b,new THREE.CapsuleGeometry(.19,.34,6,14),m,0,1.15,0); const hd = grp(b,0,1.57,0); orb(hd,skin,.125,0,0,0).scale.y = 1.15; orb(hd,hair,.135,0,.04,-.03); orb(hd,skin,.025,0,-.01,.13);
