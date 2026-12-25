@@ -118,32 +118,63 @@ export function renderAt(t){
   R.render(S,c); ctx.drawImage(R.domElement,0,0); draw(); text(title,28,52,28,'left');
 }
 
-// ---------- opening: a drone comes down from high on one side to Zayn; the delivery boy overtakes him on a scooter
-export const OPEN = 11;
+// ---------- opening: drone down to Zayn on the main road, delivery scooter passes him, parks in the side gap by the baby's house
+export const OPEN = 23;
 const openG = grp(S); openG.visible = false;
 box(openG,M(0x8f9a78),260,.1,200,-20,-.16,8);
 box(openG,road,32,.1,6,-42,-.055,8); box(openG,road,9,.1,110,-55,-.05,8);                         // lane to the main road, main road
+for(const z of [-25,41]) box(openG,road,49.4,.1,6,-17.3,-.057,z);                                  // back roads behind each row of new houses
+box(openG,road,6,.1,14,10.4,-.058,41.5);
+for(const [z,turn,cols] of [[-21,Math.PI,[0xd98c5f,0x9db4d6,0xbfd39a,0xd7a9c7]],[37,0,[0x8fc7c2,0xe6d08a,0xc3b1dd,0xc9c2b4]]]) [-36,-24,-12,0].forEach((x,i)=>{
+  const g = grp(openG,x,0,z); g.rotation.y = turn; const m = M(cols[i]);
+  for(const part of [home,roof]){ const k = part.clone(true); k.traverse(o=>{ if(o.material===wall) o.material = m; }); g.add(k); if(part===home) k.children[home.children.indexOf(bdoor)].visible = false; }
+  box(g,wood,.93,2.08,.06,0,F+1.04,.03); box(g,pave,11,.12,7,0,-.045,-1); });
+const SHOPS = ['चाय की दुकान','कपड़े की दुकान','सब्ज़ी की दुकान','किराना स्टोर','दवाई की दुकान','मिठाई की दुकान','Mobile Repair','जूते की दुकान','नाई की दुकान','फल की दुकान','किताब की दुकान','दर्ज़ी की दुकान','बर्तन भंडार','खिलौने की दुकान'];
+const signs = []; let n = 0;
 for(let i=0;i<16;i++){ const s = i%2?1:-1, z = -34+Math.floor(i/2)*11; if(Math.abs(z-8)<6) continue; const g = grp(openG,-55+s*8.5,0,z);
-  box(g,M([0xd9d2c5,0xc9b458,0x7fa8c9,0xe39aa0,0x8fbf9a][i%5]),4.5,3.4,7,0,1.7,0); box(g,M([0xb0468e,0x2f7f9f,0xd07a2a,0x3c7a4a][i%4]),1.6,.12,6.4,-s*2.9,2.4,0); box(g,wood,1.2,.8,4,-s*3,.4,0); for(let k=0;k<5;k++) orb(g,M([0xd62c2c,0x7bb32e,0xf0a020][k%3]),.2,-s*3,.95,-1.4+k*.7); }
-for(let i=0;i<60;i++){ const x = -100+(i*37)%160, z = i%2 ? -18-(i*13)%40 : 34+(i*17)%35; if(x>-68&&x<-42) continue; cyl(openG,wood,.18,1.6,x,.8,z); orb(openG,green,1.2+(i%3)*.3,x,2.4,z); }
+  box(g,M([0xd9d2c5,0xc9b458,0x7fa8c9,0xe39aa0,0x8fbf9a][i%5]),4.5,3.4,7,0,1.7,0); box(g,M([0xb0468e,0x2f7f9f,0xd07a2a,0x3c7a4a][i%4]),1.6,.12,6.4,-s*2.9,2.4,0); box(g,wood,1.2,.8,4,-s*3,.4,0); for(let k=0;k<5;k++) orb(g,M([0xd62c2c,0x7bb32e,0xf0a020][k%3]),.2,-s*3,.95,-1.4+k*.7);
+  signs.push({g,s,name:SHOPS[n++]}); }
+const paint = () => { for(const q of signs.splice(0)){ const cv = document.createElement('canvas'); cv.width = 768; cv.height = 140; const x = cv.getContext('2d');   // drawn on first use, after the font has loaded
+  x.fillStyle = '#fff6da'; x.fillRect(0,0,768,140); x.strokeStyle = '#8a2b1d'; x.lineWidth = 12; x.strokeRect(6,6,756,128); x.fillStyle = '#8a2b1d'; x.font = '700 76px Dev'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(q.name,384,74,720);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const p = new THREE.Mesh(new THREE.PlaneGeometry(6,1.1),new THREE.MeshBasicMaterial({map:tx})); p.position.set(-q.s*2.3,3.05,0); p.rotation.y = -q.s*Math.PI/2; q.g.add(p); } };
+for(let i=0;i<70;i++){ const x = -100+(i*37)%160, z = i%2 ? -18-(i*13)%40 : 34+(i*17)%35; if((x>-68&&x<-42)||(x>-46&&x<16&&z>-33&&z<49)) continue; cyl(openG,wood,.18,1.6,x,.8,z); orb(openG,green,1.2+(i%3)*.3,x,2.4,z); }
 const scoot = grp(openG), rider = person(0xc02a22,1.72); scoot.add(rider.root); rider.root.position.set(0,-.08,-.18);
 rider.G.forEach(g=>g.rotation.x = -1.35); rider.A.forEach(a=>a.rotation.x = -1.15);
 const sm = M(0x2b2f36); for(const z of [-.62,.68]){ const w = cyl(scoot,black,.26,.13,0,.26,z); w.rotation.z = Math.PI/2; }
 box(scoot,sm,.36,.34,.8,0,.52,-.28); box(scoot,black,.3,.08,.62,0,.73,-.2); box(scoot,sm,.3,.07,.55,0,.3,.28); const front = box(scoot,sm,.3,.85,.14,0,.7,.6); front.rotation.x = -.22; box(scoot,black,.62,.05,.06,0,1.13,.52);
-box(scoot,M(0xb98a52),.5,.46,.46,0,1.02,-.78);
+const parcel = box(scoot,M(0xb98a52),.5,.46,.46,0,1.02,-.78);
+const track = pts => s => { let i = 0, d = s; for(;i<pts.length-2;i++){ const l = Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]); if(d<=l) break; d -= l; }
+  const [ax,az] = pts[i], [bx,bz] = pts[i+1], l = Math.hypot(bx-ax,bz-az); return [ax+(bx-ax)*d/l, az+(bz-az)*d/l, Math.atan2(bx-ax,bz-az)]; };
+const ride = track([[-53,31],[-53,9.3],[-6,9.3],[-6,-.6]]), RIDE = 78.6;                              // the blue line on the user's map
+const walk = track([[-55.6,45],[-55.6,7.2],[-12,7.2]]);                                            // the black line
+const avg = s => { let x = 0, z = 0; for(let k=-3;k<=3;k++){ const p = ride(s+k*1.2); x += p[0]/7; z += p[1]/7; } return [x,z]; };
 export function renderOpen(t){
-  renderAt(0);                                                   // resets everything, then this view is set up
+  renderAt(0); paint();                                                      // resets everything, then this view is set up
   [...main,...roadP].forEach(p=>p.root.visible = false); openG.visible = lane.visible = home.visible = world.visible = roof.visible = true; lane.children.forEach(g=>g.visible = true); bdoor.rotation.y = 0;
-  const zx = -40+t*1.2, sx = zx-16+(t-4)*6, k = ramp(t,0,4.2);
-  put(zayn,zx,0,7.2,Math.PI/2); step(zayn,t*5.4); zayn.A[0].rotation.x = -1.1;
-  scoot.visible = t>3.6; scoot.position.set(sx,0,9.3); scoot.rotation.y = Math.PI/2;
-  const spots = [[-52,3],[-57.5,-4],[-52.5,17],[-57,22],[-51,-12],[-58,12],[-21,10.4],[-19.8,5.4],[-6,10.2],[-48,5.4]];
-  roadP.forEach((p,i)=>{ const [x,z] = spots[i], walks = i%2===0, main2 = x<-49; put(p, x+(walks&&!main2?-t*.7:0), 0, z+(walks&&main2?t*.8:0), walks?(main2?0:-Math.PI/2):(z>8?Math.PI:0)); if(walks) step(p,t*5+i); });
-  const follow = ramp(t,7.2,10.8);                               // after the scooter passes, the camera turns after it
-  look(lerp(52,46,k), lerp(-88,zx-7.5,k), lerp(46,3.6,k), lerp(52,12.6,k), lerp(lerp(-30,zx+3,k),sx+2,follow), lerp(0,1.3,k), lerp(6,8.2,k));
-  R.render(S,c); ctx.drawImage(R.domElement,0,0);
-  if(t<2.5){ pin('बाज़ार',-55,6,-2,26); pin('गली',-24,1,8,26); pin('बच्ची का घर',0,TOP+2.6,0,24,'#ffe23b'); }
-  else { pin('ज़ायन',zx,2.35,7.2,22); if(t>4.6&&sx>zx-9) pin('Delivery boy',sx,2.3,9.3,22); if(t>7.5) pin('बच्ची का घर',0,TOP+2,0,22,'#ffe23b'); }
-  text(t<4.2?'Drone shot: ऊपर से ज़ायन तक':'पीछे से scooter पर delivery boy',28,52,28,'left');
+  const s = t<3.5 ? 0 : t<5.5 ? (t-3.5)*4 : Math.min(RIDE, 8+(t-5.5)*8), [sx,sz,sf] = ride(s), parked = s>=RIDE;
+  const wd = t<16 ? 19.8+t*1.3 : t<18.8 ? 34.5+(t-16)*2.2 : 71+(t-18.8)*1.6, [zx,zz,zf] = walk(wd);   // cuts at 16 and 18.8 skip ahead
+  put(zayn,zx,0,zz,zf); step(zayn,t*5.4); zayn.A[0].rotation.x = -1.1;
+  scoot.position.set(sx,0,sz); scoot.rotation.y = sf; rider.root.visible = !parked; parcel.visible = !parked;
+  const boy = main[4]; if(parked) put(boy,-6.9,0,-.4,0);
+  const spots = [[-51.2,-20],[-58.8,-4],[-58.8,2],[-58.8,26],[-51.2,-12],[-58.8,13],[-21,10.9],[-19.8,5.2],[-30,10.9],[-48,5.2]];
+  roadP.forEach((p,i)=>{ const [x,z] = spots[i], walks = i%2===0, main2 = x<-49; put(p, x+(walks&&!main2?-t*.5:0), 0, z+(walks&&main2?t*.6:0), walks?(main2?0:-Math.PI/2):(z>8?Math.PI:0)); if(walks) step(p,t*5+i); });
+  let cam, at, fov = 52, title;
+  if(t<16){
+    const k = ramp(t,0,4.2), f = ramp(t,5.8,7.8), e = ramp(t,12.6,15), [bx,bz] = avg(s-10), [ax,az] = avg(s+3);
+    const mix = (a,b,c,d) => lerp(lerp(lerp(a,b,k),c,f),d,e);
+    fov = mix(52,54,52,44);
+    cam = [mix(-98,-54.4,bx,-7.2), mix(50,5.2,5.2,6.5), mix(62,zz+10,bz,14)];
+    at = [mix(-28,-54.4,ax,-6), mix(0,1.3,1,1), mix(2,zz-6,az,-1.5)];
+    title = t<3.5 ? 'Drone shot: ऊपर से ज़ायन तक' : t<7 ? 'Delivery boy ज़ायन को पार करता है' : t<13.5 ? 'Scooter गली में, बच्ची के घर की तरफ़' : 'Scooter: दो घरों के बीच खड़ा';
+  } else {
+    const turn = t<18.8; cam = turn ? [-58.5,5.5,17] : [zx-6,3.3,8.6]; at = turn ? [-50,1.2,6.5] : [zx+9,2.4,5]; fov = turn?52:48;
+    title = turn ? 'ज़ायन पतली गली में मुड़ता है' : 'बच्ची का घर: बस एक घर आगे';
+  }
+  look(fov,...cam,...at); R.render(S,c); ctx.drawImage(R.domElement,0,0);
+  if(t<2.6){ pin('बड़ी सड़क',-55,5,-8,24); pin('पतली गली',-30,1,8,24); pin('बच्ची का घर',0,TOP+2.6,0,24,'#ffe23b'); }
+  else if(t<7){ pin('ज़ायन',zx,2.35,zz,22); if(t>4.4) pin('Delivery boy',sx,2.3,sz,22); }
+  else if(t<16){ pin(parked?'Scooter':'Delivery boy',sx,2.3,sz,22); if(t>11) pin('बच्ची का घर',0,TOP+1.5,0,22,'#ffe23b'); }
+  else { pin('ज़ायन',zx,2.35,zz,22); if(t>=18.8) pin('बच्ची का घर',0,TOP+1.2,0,22,'#ffe23b'); }
+  text(title,28,52,28,'left');
   openG.visible = false; bdoor.rotation.y = 1.75;
 }

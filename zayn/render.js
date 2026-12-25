@@ -4,7 +4,7 @@ const {chromium} = require('playwright');
 const {spawn, execFileSync} = require('child_process');
 const fs = require('fs'), path = require('path');
 const CAMS = process.env.CAMS === '1', OPEN = process.env.OPEN === '1', LANE = process.env.LANE === '1', HOUSE = OPEN || LANE || process.env.HOUSE === '1', FILE = OPEN ? 'opening.mp4' : LANE ? 'lane.mp4' : HOUSE ? 'house.mp4' : CAMS ? 'cameras.mp4' : 'draft.mp4';   // HOUSE=1 shows the house and the cast   // CAMS=1 shows where the camera stands
-const DURATION = OPEN ? 11 : LANE ? 26 : HOUSE ? 66 : CAMS ? 29*2.1 : eval(fs.readFileSync(path.join(__dirname,'scene.js'),'utf8').match(/const EDIT = (\[[\s\S]*?\]\]);/)[1]).reduce((a,[p,q,v]) => a+(q-p)/v, 0);
+const DURATION = OPEN ? 23 : LANE ? 26 : HOUSE ? 66 : CAMS ? 29*2.1 : eval(fs.readFileSync(path.join(__dirname,'scene.js'),'utf8').match(/const EDIT = (\[[\s\S]*?\]\]);/)[1]).reduce((a,[p,q,v]) => a+(q-p)/v, 0);
 const FPS = 24, D = f => path.join(__dirname, f);
 const type = f => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.woff2') ? 'font/woff2' : 'text/html';
 async function open(browser){
