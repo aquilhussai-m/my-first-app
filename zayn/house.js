@@ -131,6 +131,7 @@ for(const [z,turn,cols] of [[-21,Math.PI,[0xd98c5f,0x9db4d6,0xbfd39a,0xd7a9c7]],
   for(const part of [home,roof]){ const k = part.clone(true); k.traverse(o=>{ if(o.material===wall) o.material = m; }); g.add(k); if(part===home) k.children[home.children.indexOf(bdoor)].visible = false; }
   box(g,wood,.93,2.08,.06,0,F+1.04,.03); box(g,pave,11,.12,7,0,-.045,-1); });
 const SHOPS = ['चाय की दुकान','कपड़े की दुकान','सब्ज़ी की दुकान','किराना स्टोर','दवाई की दुकान','मिठाई की दुकान','Mobile Repair','जूते की दुकान','नाई की दुकान','फल की दुकान','किताब की दुकान','दर्ज़ी की दुकान','बर्तन भंडार','खिलौने की दुकान'];
+[[0,10],[2,8]].forEach(([i,j])=>[SHOPS[i],SHOPS[j]] = [SHOPS[j],SHOPS[i]]);
 const signs = []; let n = 0;
 for(let i=0;i<16;i++){ const s = i%2?1:-1, z = -34+Math.floor(i/2)*11; if(Math.abs(z-8)<6) continue; const g = grp(openG,-55+s*8.5,0,z);
   box(g,M([0xd9d2c5,0xc9b458,0x7fa8c9,0xe39aa0,0x8fbf9a][i%5]),4.5,3.4,7,0,1.7,0); box(g,M([0xb0468e,0x2f7f9f,0xd07a2a,0x3c7a4a][i%4]),1.6,.12,6.4,-s*2.9,2.4,0); box(g,wood,1.2,.8,4,-s*3,.4,0); for(let k=0;k<5;k++) orb(g,M([0xd62c2c,0x7bb32e,0xf0a020][k%3]),.2,-s*3,.95,-1.4+k*.7);
@@ -177,10 +178,10 @@ const SHOTS = [
   [36,'सड़क के दूसरी तरफ़ से','एक घर पीछे: ऊपर बालकनी, बगल में scooter'],
   [41,'पीछे से, camera एक जगह खड़ा','बच्ची के घर की तरफ़ बढ़ता है, scene यहीं ख़त्म']];
 const near = (s,x,y,z,size=18,max=17) => { if(c.position.distanceTo(new THREE.Vector3(x,y,z))<max) pin(s,x,y,z,size); };
-export function renderOpen(t){
+export function renderOpen(t,direct){
   renderAt(0); paint();
   [...main,...roadP].forEach(p=>p.root.visible = false); openG.visible = lane.visible = home.visible = world.visible = roof.visible = true; lane.children.forEach(g=>g.visible = true); bdoor.rotation.y = 0;
-  const n = SHOTS.filter(q=>t>=q[0]).length, u = t-SHOTS[n-1][0];
+  const n = direct ? 5 : SHOTS.filter(q=>t>=q[0]).length, u = t-SHOTS[n-1][0];
   // Zayn: metres along the black line. Shots are separate clips, so he may skip ahead between them.
   const wd = n<=5 ? 22+(t-22)*1.3 : n===6 ? 33+u*1.3 : n===7 ? 62+u*1.3 : n===8 ? 71+u*1.3 : 77+u*1.2, [zx,zz,zf] = walk(wd);
   put(zayn,zx,0,zz,zf); step(zayn,t*5.4); zayn.A[0].rotation.x = -1.15; screen.visible = true; screen.material.color.set([0xff5f8f,0x39c6ff,0xffd23f,0x7dff9b,0xc58bff][Math.floor(t/1.4)%5]);
@@ -210,7 +211,8 @@ export function renderOpen(t){
   else if(n===7){ cam = [zx+4.6,1.85,zz+1.7]; at = [zx,1.2,zz]; fov = 46; }
   else if(n===8){ cam = [zx+.6,3,14.6]; at = [zx+2,1.9,3]; fov = 54; }
   else { cam = [-21,3.1,10.6]; at = [-4,2,0]; fov = 44; }
-  look(fov,...cam,...at); R.render(S,c); ctx.drawImage(R.domElement,0,0);
+  if(direct) direct(); else look(fov,...cam,...at);
+  R.render(S,c); ctx.drawImage(R.domElement,0,0);
   if(n===1){ if(t<3.2){ pin('बड़ी सड़क',-55,5,-8,24); pin('पतली गली',-30,1,8,24); pin('बच्ची का घर',0,TOP+2.6,0,24,'#ffe23b'); } else pin('ज़ायन',zx,2.35,zz,22); }
   if(n===2||n===5) pin('ज़ायन',zx,2.3,zz,20);
   if(n!==1&&n!==3){ near('चायवाला: चाय बना रहा',-60.6,2.1,31); near('सब्ज़ीवाली: तौल रही',-60.6,2,23); near('बुज़ुर्ग: छड़ी से टहलते',-58.3,2,oz); near('पड़ोसन: फल ख़रीद रही',-50.6,2,20); near('दो छात्र: बातें करते',-58.8,2.45,kz);
@@ -233,5 +235,5 @@ export function renderOpen(t){
   openG.visible = screen.visible = false; bdoor.rotation.y = 1.75;
 }
 
-export const kit = {S,R,c,ctx,M,box,orb,cyl,grp,add,put,step,crawl,look,pt,lerp,ramp,lin,clamp,main,roadP,home,roof,world,lane,openG,bdoor,gdoor,gate,ball,dots,bars,rail,scoot,rider,parcel,hole,leaf,screen,phone,ride,RIDE,carried,
+export const kit = {S,R,c,ctx,M,box,orb,cyl,grp,add,put,step,crawl,look,pt,lerp,ramp,lin,clamp,main,roadP,home,roof,world,lane,openG,bdoor,gdoor,gate,ball,dots,bars,rail,scoot,rider,parcel,hole,leaf,screen,phone,ride,walk,RIDE,carried,
   wood,cream,black,white,road,pave,green,dark,skin,F,TOP,RZ,hush:q=>{ quiet = q; },after:f=>{ hook = f; }};
