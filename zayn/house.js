@@ -186,7 +186,7 @@ export function renderOpen(t){
   put(zayn,zx,0,zz,zf); step(zayn,t*5.4); zayn.A[0].rotation.x = -1.15; screen.visible = true; screen.material.color.set([0xff5f8f,0x39c6ff,0xffd23f,0x7dff9b,0xc58bff][Math.floor(t/1.4)%5]);
   // delivery boy: scooter time runs on its own clock in each of his shots
   const ts = n<5 ? 0 : n===5 ? t-16.5 : T+10, s = sAt(ts), [sx,sz,sf] = ride(s), parked = n>=7;
-  scoot.visible = n===1 || n===5 || n>=7; scoot.position.set(sx,0,sz); scoot.rotation.y = sf; rider.root.visible = !parked; parcel.visible = !parked;
+  scoot.visible = n===5 || n>=7; scoot.position.set(sx,0,sz); scoot.rotation.y = sf; rider.root.visible = !parked; parcel.visible = !parked;
   carried.visible = hole.visible = leaf.visible = false; gdoor.visible = true;
   // the ten street people, each with one job
   const [p1,p2,p3,p4,p5,p6,p7,p8,p9,p10] = roadP, w = Math.sin(t*4);
