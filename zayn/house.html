@@ -6,7 +6,7 @@ body{margin:0;background:#000}canvas{width:100vw;max-width:177.8vh;display:block
 <script type="module">
 import {renderAt,canvas,DURATION,LANE,renderOpen,OPEN} from './house.js';
 await document.fonts.load('700 30px Dev','ज़ायन');
-document.body.appendChild(canvas); const lane=location.search.includes('lane'), op=location.search.includes('open'); window.renderAt=op?renderOpen:lane?t=>renderAt(DURATION+t):renderAt; window.canvas=canvas; const film=new URLSearchParams(location.search).get('film'); if(film){ const m=await import('./film.js'); window.renderAt=m.render(film); window.FILM_DURATION=m.duration(film); }
+document.body.appendChild(canvas); const lane=location.search.includes('lane'), op=location.search.includes('open'); window.renderAt=op?renderOpen:lane?t=>renderAt(DURATION+t):renderAt; window.canvas=canvas; const film=new URLSearchParams(location.search).get('film'); if(film){ const m=await import('./film.js'); window.renderAt=m.render(film); window.FILM_DURATION=m.duration(film); window.audit=m.audit; }
 window.ready=true;
 if(!location.search.includes('render')){const s=performance.now();(function loop(n){window.renderAt(((n-s)/1000)%(op?OPEN:lane?LANE:DURATION));requestAnimationFrame(loop)})(s)}
 </script>
