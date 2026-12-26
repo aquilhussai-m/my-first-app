@@ -1,0 +1,6 @@
+{
+  "name": "zayn-draft",
+  "private": true,
+  "scripts": { "render": "node render.js" },
+  "dependencies": { "three": "^0.180.0", "@fontsource/noto-sans-devanagari": "^5.0.0" }
+}
